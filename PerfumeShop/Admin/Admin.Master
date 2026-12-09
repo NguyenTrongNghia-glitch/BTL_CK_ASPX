@@ -1,0 +1,135 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Admin.Master.cs" Inherits="PerfumeShop.Admin.AdminMaster" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quản trị - PerfumeShop</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <style>
+        :root { --sidebar-w: 250px; }
+        body { background: #f4f6f9; }
+
+        /* ===== Sidebar ===== */
+        .sidebar {
+            position: fixed; top: 0; left: 0; bottom: 0;
+            width: var(--sidebar-w);
+            background: #1f2430;
+            color: #c9ced8;
+            display: flex; flex-direction: column;
+            z-index: 1040;
+            transition: transform .25s ease;
+        }
+        .sidebar .brand {
+            padding: 1.25rem 1.5rem;
+            font-size: 1.2rem; font-weight: 600; letter-spacing: .08em;
+            color: #fff; border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+        .sidebar .brand small { display: block; font-size: .7rem; font-weight: 400; color: #8b93a5; letter-spacing: .15em; }
+        .sidebar .menu { padding: .75rem; flex: 1; overflow-y: auto; }
+        .sidebar .menu-title { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: #6d7588; padding: .75rem .75rem .35rem; }
+        .sidebar a.nav-item {
+            display: flex; align-items: center; gap: .75rem;
+            padding: .6rem .85rem; margin-bottom: 2px;
+            color: #c9ced8; text-decoration: none; border-radius: .5rem;
+        }
+        .sidebar a.nav-item:hover { background: rgba(255,255,255,.06); color: #fff; }
+        .sidebar a.nav-item.active { background: #0d6efd; color: #fff; }
+        .sidebar .bottom { padding: .75rem; border-top: 1px solid rgba(255,255,255,.08); }
+
+        /* ===== Main ===== */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; }
+        .topbar {
+            background: #fff; padding: .75rem 1.5rem;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid #e5e8ee; position: sticky; top: 0; z-index: 1030;
+        }
+        .content { padding: 1.5rem; }
+
+        @media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main { margin-left: 0; }
+        }
+    </style>
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                PERFUMESHOP
+                <small>ADMIN PANEL</small>
+            </div>
+
+            <nav class="menu">
+                <div class="menu-title">Tổng quan</div>
+                <a class="nav-item <%= Active("Default.aspx") %>" href="<%= ResolveUrl("~/Admin/Default.aspx") %>">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+
+                <div class="menu-title">Danh mục</div>
+                <a class="nav-item <%= Active("Products.aspx") %>" href="<%= ResolveUrl("~/Admin/Products.aspx") %>">
+                    <i class="bi bi-bag"></i> Sản phẩm
+                </a>
+                <a class="nav-item <%= Active("Brands.aspx") %>" href="<%= ResolveUrl("~/Admin/Brands.aspx") %>">
+                    <i class="bi bi-award"></i> Thương hiệu
+                </a>
+                <a class="nav-item <%= Active("ScentGroups.aspx") %>" href="<%= ResolveUrl("~/Admin/ScentGroups.aspx") %>">
+                    <i class="bi bi-flower1"></i> Nhóm hương
+                </a>
+                <a class="nav-item <%= Active("Concentrations.aspx") %>" href="<%= ResolveUrl("~/Admin/Concentrations.aspx") %>">
+                    <i class="bi bi-droplet"></i> Nồng độ
+                </a>
+
+                <div class="menu-title">Bán hàng</div>
+                <a class="nav-item <%= Active("Orders.aspx") %>" href="<%= ResolveUrl("~/Admin/Orders.aspx") %>">
+                    <i class="bi bi-receipt"></i> Đơn hàng
+                </a>
+                <a class="nav-item <%= Active("Users.aspx") %>" href="<%= ResolveUrl("~/Admin/Users.aspx") %>">
+                    <i class="bi bi-people"></i> Người dùng
+                </a>
+            </nav>
+
+            <div class="bottom">
+                <a class="nav-item" href="<%= ResolveUrl("~/Default.aspx") %>">
+                    <i class="bi bi-shop"></i> Xem trang bán hàng
+                </a>
+                <a class="nav-item" href="<%= ResolveUrl("~/Logout.aspx") %>">
+                    <i class="bi bi-box-arrow-left"></i> Đăng xuất
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN -->
+        <div class="main">
+            <header class="topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-light d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('show');">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <span class="fw-semibold">Bảng điều khiển quản trị</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-circle fs-4 text-secondary"></i>
+                    <span><asp:Literal ID="litAdminName" runat="server"></asp:Literal></span>
+                </div>
+            </header>
+
+            <main class="content">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
+            </main>
+        </div>
+
+    </form>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
