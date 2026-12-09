@@ -220,8 +220,14 @@ namespace PerfumeShop.Admin
                 ddlGender.SelectedIndex = 0;
                 chkActive.Checked = true;
                 imgPreview.Visible = false;
+
+                // Thêm mới: nhập dung tích / giá / tồn kho ngay trong khung thông tin sản phẩm
+                txtFirstVolume.Text = "";
+                txtFirstPrice.Text = "";
+                txtFirstStock.Text = "";
+                pnlFirstVariant.Visible = true;
+                pnlVariantCard.Visible = false;
                 pnlVariants.Visible = false;
-                pnlVariantNote.Visible = true;
                 return;
             }
 
@@ -253,7 +259,8 @@ namespace PerfumeShop.Admin
                 ShowPreview(p.ImageUrl);
             }
 
-            pnlVariantNote.Visible = false;
+            pnlFirstVariant.Visible = false;
+            pnlVariantCard.Visible = true;
             pnlVariants.Visible = true;
             BindVariants(id);
         }
@@ -270,6 +277,22 @@ namespace PerfumeShop.Admin
             if (scentId == 0) { Msg(false, "Vui lòng chọn nhóm hương."); return; }
             if (concId == 0) { Msg(false, "Vui lòng chọn nồng độ."); return; }
 
+            int id = ToInt(hfProductId.Value);
+            bool isNew = (id == 0);
+
+            // Thêm mới: bắt buộc nhập dung tích, giá, tồn kho (tạo biến thể đầu tiên cùng lúc với sản phẩm)
+            int firstVolume = 0, firstStock = 0;
+            decimal firstPrice = 0;
+            if (isNew)
+            {
+                if (!int.TryParse(txtFirstVolume.Text.Trim(), out firstVolume) || firstVolume <= 0)
+                { Msg(false, "Vui lòng nhập dung tích (số nguyên dương, đơn vị ml)."); return; }
+                if (!ParseMoney(txtFirstPrice.Text, out firstPrice) || firstPrice < 0)
+                { Msg(false, "Vui lòng nhập giá hợp lệ (₫)."); return; }
+                if (!int.TryParse(txtFirstStock.Text.Trim(), out firstStock) || firstStock < 0)
+                { Msg(false, "Vui lòng nhập tồn kho (số nguyên không âm)."); return; }
+            }
+
             string imageUrl = txtImageUrl.Text.Trim();
             if (fuImage.HasFile)
             {
@@ -279,9 +302,6 @@ namespace PerfumeShop.Admin
                 imageUrl = saved;
             }
 
-            int id = ToInt(hfProductId.Value);
-            bool isNew = (id == 0);
-
             using (var db = new PerfumeShopDBEntities())
             {
                 Product p;
@@ -289,6 +309,9 @@ namespace PerfumeShop.Admin
                 {
                     p = new Product();
                     p.CreatedAt = DateTime.Now;
+
+                    // Sản phẩm + biến thể đầu tiên được lưu trong cùng một lần SaveChanges
+                    p.ProductVariants.Add(new ProductVariant { VolumeMl = firstVolume, Price = firstPrice, Stock = firstStock });
                     db.Products.Add(p);
                 }
                 else
@@ -312,9 +335,9 @@ namespace PerfumeShop.Admin
 
             if (isNew)
             {
-                // Ở lại trang sửa để thêm biến thể ngay
+                // Ở lại trang sửa để có thể thêm dung tích khác ngay
                 ShowEdit(id);
-                Msg(true, "Đã tạo sản phẩm. Bây giờ hãy thêm các biến thể (dung tích, giá, tồn kho) bên dưới.");
+                Msg(true, "Đã thêm sản phẩm với dung tích " + firstVolume + " ml. Nếu có dung tích khác, bạn thêm ở phần Biến thể bên dưới.");
             }
             else
             {

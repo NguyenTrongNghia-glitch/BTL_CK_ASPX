@@ -679,3 +679,304 @@ a {
     border-color: var(--ink);
     color: #fff;
 }
+
+
+/* =====================================================================
+   TRANG CHỦ: các khu vực Nam / Nữ / Unisex, giới thiệu, footer mở rộng
+   ===================================================================== */
+html {
+    scroll-behavior: smooth;
+}
+
+.gender-section {
+    scroll-margin-top: 80px;
+}
+
+.gs-white {
+    background: #fff;
+}
+
+.gs-paper {
+    background: var(--paper);
+}
+
+.gs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: .9rem;
+    border-bottom: 1px solid var(--line);
+}
+
+    .gs-head h2 {
+        font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        font-size: 2.3rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 0;
+        line-height: 1.1;
+    }
+
+.gs-eyebrow {
+    display: block;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--gold-dark);
+    font-weight: 600;
+    margin-bottom: .25rem;
+}
+
+.gs-count {
+    font-size: .85rem;
+    color: #8a90a0;
+}
+
+.gs-all {
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+    .gs-all:hover {
+        color: var(--gold-dark);
+    }
+
+.p-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+    .p-card-link:hover {
+        color: inherit;
+    }
+
+.btn-outline-gold {
+    border: 1px solid var(--gold-dark);
+    color: var(--gold-dark);
+    border-radius: 2rem;
+    padding: .55rem 1.75rem;
+    font-weight: 600;
+    background: transparent;
+}
+
+    .btn-outline-gold:hover {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--ink);
+    }
+
+@media (max-width: 575.98px) {
+    .gs-head h2 {
+        font-size: 1.8rem;
+    }
+
+    .gs-all {
+        font-size: .9rem;
+    }
+}
+
+/* ===== Khối giới thiệu (Xem thêm / Rút gọn) ===== */
+.about-box {
+    background: var(--paper);
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+    .about-box h2 {
+        font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .about-box h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-top: 1rem;
+    }
+
+    .about-box a {
+        color: var(--gold-dark);
+    }
+
+.about-toggle {
+    padding: 0;
+    color: var(--gold-dark);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .about-toggle .when-open {
+        display: none;
+    }
+
+    .about-toggle:not(.collapsed) .when-open {
+        display: inline;
+    }
+
+    .about-toggle:not(.collapsed) .when-closed {
+        display: none;
+    }
+
+/* ===== Footer mở rộng (thông tin công ty) ===== */
+.footer-company {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    font-size: .85rem;
+    line-height: 1.7;
+}
+
+    .footer-company strong {
+        color: #fff;
+    }
+
+
+/* ===== Dải trượt sản phẩm trang chủ (4 sản phẩm / trang, kiểu laluz) ===== */
+.gs-center-head {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+    .gs-center-head h2 {
+        font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        font-size: 2.1rem;
+        font-weight: 600;
+        letter-spacing: .04em;
+        color: var(--ink);
+        margin: .15rem 0 .2rem;
+    }
+
+.gs-no {
+    display: block;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--gold-dark);
+}
+
+.gs-carousel {
+    position: relative;
+}
+
+    /* Thẻ phẳng: không viền, nền ảnh xám ấm, chữ căn trái */
+    .gs-carousel .p-card {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+        .gs-carousel .p-card:hover {
+            box-shadow: none;
+            transform: none;
+        }
+
+            .gs-carousel .p-card:hover .p-name {
+                color: var(--gold-dark);
+            }
+
+    .gs-carousel .p-img {
+        background: #ebe8e0;
+        border: 1px solid #e2ded3;
+    }
+
+    .gs-carousel .p-body {
+        padding: 1rem 0 .25rem;
+    }
+
+    .gs-carousel .p-brand {
+        color: #7a7f8c;
+        letter-spacing: .14em;
+    }
+
+    .gs-carousel .p-name {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.2rem;
+        margin: .6rem 0 .5rem;
+    }
+
+    .gs-carousel .p-meta {
+        display: none;
+    }
+
+    .gs-carousel .p-price {
+        font-weight: 500;
+    }
+
+/* Chấm tròn chuyển trang */
+.gs-dots {
+    display: flex;
+    justify-content: center;
+    gap: .55rem;
+    margin-top: 1.5rem;
+}
+
+.gs-carousel .gs-dots [data-bs-target] {
+    width: 11px;
+    height: 11px;
+    flex: none;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #bdb8ab;
+    border-radius: 50%;
+    background: transparent;
+    opacity: 1;
+    box-sizing: border-box;
+}
+
+.gs-carousel .gs-dots .active {
+    background: #9a9588;
+    border-color: #9a9588;
+}
+
+/* Mũi tên trái / phải */
+.gs-arrow {
+    position: absolute;
+    top: 30%;
+    z-index: 5;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 4px 14px rgba(31, 36, 48, .18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: .9;
+}
+
+    .gs-arrow:hover {
+        background: var(--ink);
+        color: #fff;
+        opacity: 1;
+    }
+
+.gs-prev {
+    left: -14px;
+}
+
+.gs-next {
+    right: -14px;
+}
+
+@media (max-width: 575.98px) {
+    .gs-center-head h2 {
+        font-size: 1.6rem;
+    }
+
+    .gs-arrow {
+        display: none;
+    }
+
+    .gs-carousel .p-name {
+        font-size: 1.05rem;
+    }
+}

@@ -66,37 +66,149 @@
         </button>
     </section>
 
-    <!-- ===== 2. BA Ô DANH MỤC ===== -->
-    <section class="container section">
-        <div class="section-head">
-            <h2>Mua theo giới tính</h2>
-            <p>Chọn dòng nước hoa phù hợp với phong cách của bạn</p>
-        </div>
+    <!-- ===== NƯỚC HOA NAM (dải trượt: mỗi trang 4 sản phẩm, tự chuyển sau 4 giây) ===== -->
+    <section id="nam" class="gender-section gs-paper">
+        <div class="container section">
+            <div class="gs-center-head">
+                <span class="gs-no">No. 01</span>
+                <h2>NƯỚC HOA NAM</h2>
+                <span class="gs-count"><asp:Literal ID="litCountNam" runat="server"></asp:Literal></span>
+            </div>
 
-        <div class="row g-3 g-lg-4">
-            <div class="col-12 col-md-4">
-                <a class="cat-tile cat-men" href="<%= ResolveUrl("~/Products.aspx?gender=Nam") %>">
-                    <span class="cat-icon"><i class="bi bi-gender-male"></i></span>
-                    <span class="cat-name">Nước hoa Nam</span>
-                    <span class="cat-count"><asp:Literal ID="litCountNam" runat="server"></asp:Literal></span>
-                    <span class="cat-link">Xem ngay <i class="bi bi-arrow-right"></i></span>
-                </a>
+            <div id="carNam" class="carousel slide gs-carousel" data-gs-carousel="1" data-bs-interval="4000" data-bs-pause="hover">
+                <div class="carousel-inner">
+                    <asp:Repeater ID="rptNam" runat="server">
+                        <ItemTemplate>
+                            <div class='carousel-item<%# (bool)Eval("IsFirst") ? " active" : "" %>'>
+                                <div class="row g-3 g-lg-4 row-cols-2 row-cols-lg-4">
+                                    <asp:Repeater ID="rptNamItems" runat="server" DataSource='<%# Eval("Items") %>'>
+                                        <ItemTemplate>
+                                            <div class="col">
+                                                <a class="p-card p-card-link" href='<%# Eval("Url") %>'>
+                                                    <div class="p-img"><%# Eval("ImgHtml") %></div>
+                                                    <div class="p-body">
+                                                        <div class="p-brand"><%#: Eval("Brand") %></div>
+                                                        <div class="p-name"><%#: Eval("Name") %></div>
+                                                        <div class="p-meta"><%#: Eval("Gender") %><%# Eval("Volumes") %></div>
+                                                        <div class="p-price"><%#: Eval("PriceText") %></div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
+                                </div>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
+                <asp:Literal ID="litNavNam" runat="server"></asp:Literal>
             </div>
-            <div class="col-12 col-md-4">
-                <a class="cat-tile cat-women" href="<%= ResolveUrl("~/Products.aspx?gender=" + HttpUtility.UrlEncode("Nữ")) %>">
-                    <span class="cat-icon"><i class="bi bi-gender-female"></i></span>
-                    <span class="cat-name">Nước hoa Nữ</span>
-                    <span class="cat-count"><asp:Literal ID="litCountNu" runat="server"></asp:Literal></span>
-                    <span class="cat-link">Xem ngay <i class="bi bi-arrow-right"></i></span>
-                </a>
+
+            <asp:Panel ID="pnlEmptyNam" runat="server" Visible="false" CssClass="empty-box">
+                <i class="bi bi-droplet-half"></i>
+                <p class="mb-0 mt-2">Chưa có sản phẩm trong nhóm này.</p>
+            </asp:Panel>
+
+            <div class="text-center mt-4">
+                <a class="btn btn-outline-gold" href="<%= ResolveUrl("~/Products.aspx?gender=Nam") %>">Xem tất cả nước hoa nam</a>
             </div>
-            <div class="col-12 col-md-4">
-                <a class="cat-tile cat-unisex" href="<%= ResolveUrl("~/Products.aspx?gender=Unisex") %>">
-                    <span class="cat-icon"><i class="bi bi-gender-ambiguous"></i></span>
-                    <span class="cat-name">Nước hoa Unisex</span>
-                    <span class="cat-count"><asp:Literal ID="litCountUnisex" runat="server"></asp:Literal></span>
-                    <span class="cat-link">Xem ngay <i class="bi bi-arrow-right"></i></span>
-                </a>
+        </div>
+    </section>
+
+    <!-- ===== NƯỚC HOA NỮ (dải trượt: mỗi trang 4 sản phẩm, tự chuyển sau 4 giây) ===== -->
+    <section id="nu" class="gender-section gs-paper">
+        <div class="container section">
+            <div class="gs-center-head">
+                <span class="gs-no">No. 02</span>
+                <h2>NƯỚC HOA NỮ</h2>
+                <span class="gs-count"><asp:Literal ID="litCountNu" runat="server"></asp:Literal></span>
+            </div>
+
+            <div id="carNu" class="carousel slide gs-carousel" data-gs-carousel="1" data-bs-interval="4000" data-bs-pause="hover">
+                <div class="carousel-inner">
+                    <asp:Repeater ID="rptNu" runat="server">
+                        <ItemTemplate>
+                            <div class='carousel-item<%# (bool)Eval("IsFirst") ? " active" : "" %>'>
+                                <div class="row g-3 g-lg-4 row-cols-2 row-cols-lg-4">
+                                    <asp:Repeater ID="rptNuItems" runat="server" DataSource='<%# Eval("Items") %>'>
+                                        <ItemTemplate>
+                                            <div class="col">
+                                                <a class="p-card p-card-link" href='<%# Eval("Url") %>'>
+                                                    <div class="p-img"><%# Eval("ImgHtml") %></div>
+                                                    <div class="p-body">
+                                                        <div class="p-brand"><%#: Eval("Brand") %></div>
+                                                        <div class="p-name"><%#: Eval("Name") %></div>
+                                                        <div class="p-meta"><%#: Eval("Gender") %><%# Eval("Volumes") %></div>
+                                                        <div class="p-price"><%#: Eval("PriceText") %></div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
+                                </div>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
+                <asp:Literal ID="litNavNu" runat="server"></asp:Literal>
+            </div>
+
+            <asp:Panel ID="pnlEmptyNu" runat="server" Visible="false" CssClass="empty-box">
+                <i class="bi bi-droplet-half"></i>
+                <p class="mb-0 mt-2">Chưa có sản phẩm trong nhóm này.</p>
+            </asp:Panel>
+
+            <div class="text-center mt-4">
+                <a class="btn btn-outline-gold" href="<%= ResolveUrl("~/Products.aspx?gender=" + HttpUtility.UrlEncode("Nữ")) %>">Xem tất cả nước hoa nữ</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== NƯỚC HOA UNISEX (dải trượt: mỗi trang 4 sản phẩm, tự chuyển sau 4 giây) ===== -->
+    <section id="unisex" class="gender-section gs-paper">
+        <div class="container section">
+            <div class="gs-center-head">
+                <span class="gs-no">No. 03</span>
+                <h2>NƯỚC HOA UNISEX</h2>
+                <span class="gs-count"><asp:Literal ID="litCountUnisex" runat="server"></asp:Literal></span>
+            </div>
+
+            <div id="carUnisex" class="carousel slide gs-carousel" data-gs-carousel="1" data-bs-interval="4000" data-bs-pause="hover">
+                <div class="carousel-inner">
+                    <asp:Repeater ID="rptUnisex" runat="server">
+                        <ItemTemplate>
+                            <div class='carousel-item<%# (bool)Eval("IsFirst") ? " active" : "" %>'>
+                                <div class="row g-3 g-lg-4 row-cols-2 row-cols-lg-4">
+                                    <asp:Repeater ID="rptUnisexItems" runat="server" DataSource='<%# Eval("Items") %>'>
+                                        <ItemTemplate>
+                                            <div class="col">
+                                                <a class="p-card p-card-link" href='<%# Eval("Url") %>'>
+                                                    <div class="p-img"><%# Eval("ImgHtml") %></div>
+                                                    <div class="p-body">
+                                                        <div class="p-brand"><%#: Eval("Brand") %></div>
+                                                        <div class="p-name"><%#: Eval("Name") %></div>
+                                                        <div class="p-meta"><%#: Eval("Gender") %><%# Eval("Volumes") %></div>
+                                                        <div class="p-price"><%#: Eval("PriceText") %></div>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
+                                </div>
+                            </div>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </div>
+                <asp:Literal ID="litNavUnisex" runat="server"></asp:Literal>
+            </div>
+
+            <asp:Panel ID="pnlEmptyUnisex" runat="server" Visible="false" CssClass="empty-box">
+                <i class="bi bi-droplet-half"></i>
+                <p class="mb-0 mt-2">Chưa có sản phẩm trong nhóm này.</p>
+            </asp:Panel>
+
+            <div class="text-center mt-4">
+                <a class="btn btn-outline-gold" href="<%= ResolveUrl("~/Products.aspx?gender=Unisex") %>">Xem tất cả nước hoa unisex</a>
             </div>
         </div>
     </section>
@@ -142,7 +254,32 @@
         </div>
     </section>
 
-    <!-- ===== 4. ĐĂNG KÝ NHẬN ƯU ĐÃI ===== -->
+    <!-- ===== 5. GIỚI THIỆU NGẮN (bấm Xem thêm / Rút gọn) ===== -->
+    <section class="container section pt-0">
+        <div class="about-box">
+            <h2>PerfumeShop - địa chỉ nước hoa chính hãng</h2>
+            <p>Nước hoa là cách thể hiện cá tính và phong cách riêng của mỗi người. Một mùi hương phù hợp giúp bạn tự tin hơn và để lại ấn tượng khó quên với người đối diện.</p>
+
+            <div class="collapse" id="aboutMore">
+                <h3>Phân loại theo nồng độ</h3>
+                <ul>
+                    <li><strong>Parfum / Extrait de Parfum:</strong> nồng độ tinh dầu cao nhất, lưu hương lâu, thường bán dung tích nhỏ.</li>
+                    <li><strong>Eau de Parfum (EDP):</strong> đậm và bám lâu, dùng được cả trong nhà lẫn ngoài trời.</li>
+                    <li><strong>Eau de Toilette (EDT):</strong> nhẹ nhàng, thanh thoát, giá dễ tiếp cận.</li>
+                    <li><strong>Eau de Cologne / Eau Fraiche:</strong> rất nhẹ, hợp thời tiết nóng và không gian hẹp.</li>
+                </ul>
+                <h3>Các nhóm hương phổ biến</h3>
+                <p>Floral (hoa cỏ), Woody (gỗ), Citrus (cam chanh), Fruity (trái cây), Gourmand (ngọt), Oriental (phương Đông), Aquatic (biển)... Bạn có thể lọc theo nhóm hương và nồng độ ngay trong trang <a href="<%= ResolveUrl("~/Products.aspx") %>">Sản phẩm</a>.</p>
+            </div>
+
+            <button class="btn btn-link about-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#aboutMore" aria-expanded="false" aria-controls="aboutMore">
+                <span class="when-closed">Xem thêm <i class="bi bi-chevron-down"></i></span>
+                <span class="when-open">Rút gọn <i class="bi bi-chevron-up"></i></span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== 6. ĐĂNG KÝ NHẬN ƯU ĐÃI ===== -->
     <section class="newsletter">
         <div class="container">
             <div class="row align-items-center g-3">
@@ -162,5 +299,17 @@
             </div>
         </div>
     </section>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (!window.bootstrap) return;
+            document.querySelectorAll("[data-gs-carousel]").forEach(function (el) {
+                // Chỉ tự chuyển khi có từ 2 trang trở lên
+                if (el.querySelectorAll(".carousel-item").length > 1) {
+                    new bootstrap.Carousel(el, { interval: 4000, ride: "carousel", pause: "hover", touch: true });
+                }
+            });
+        });
+    </script>
 
 </asp:Content>

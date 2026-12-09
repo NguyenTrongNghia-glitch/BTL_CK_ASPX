@@ -204,6 +204,42 @@ namespace PerfumeShop.Admin
         protected global::System.Web.UI.WebControls.DropDownList ddlConcentration;
 
         /// <summary>
+        /// pnlFirstVariant control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlFirstVariant;
+
+        /// <summary>
+        /// txtFirstVolume control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtFirstVolume;
+
+        /// <summary>
+        /// txtFirstPrice control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtFirstPrice;
+
+        /// <summary>
+        /// txtFirstStock control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtFirstStock;
+
+        /// <summary>
         /// txtDescription control.
         /// </summary>
         /// <remarks>
@@ -267,13 +303,13 @@ namespace PerfumeShop.Admin
         protected global::System.Web.UI.WebControls.Button btnCancel;
 
         /// <summary>
-        /// pnlVariantNote control.
+        /// pnlVariantCard control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.Panel pnlVariantNote;
+        protected global::System.Web.UI.WebControls.Panel pnlVariantCard;
 
         /// <summary>
         /// pnlVariants control.

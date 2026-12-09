@@ -9,8 +9,17 @@ namespace PerfumeShop
     public partial class Default
     {
         protected global::System.Web.UI.WebControls.Literal litCountNam;
+        protected global::System.Web.UI.WebControls.Repeater rptNam;
+        protected global::System.Web.UI.WebControls.Panel pnlEmptyNam;
+        protected global::System.Web.UI.WebControls.Literal litNavNam;
         protected global::System.Web.UI.WebControls.Literal litCountNu;
+        protected global::System.Web.UI.WebControls.Repeater rptNu;
+        protected global::System.Web.UI.WebControls.Panel pnlEmptyNu;
+        protected global::System.Web.UI.WebControls.Literal litNavNu;
         protected global::System.Web.UI.WebControls.Literal litCountUnisex;
+        protected global::System.Web.UI.WebControls.Repeater rptUnisex;
+        protected global::System.Web.UI.WebControls.Panel pnlEmptyUnisex;
+        protected global::System.Web.UI.WebControls.Literal litNavUnisex;
         protected global::System.Web.UI.WebControls.Panel pnlNews;
         protected global::System.Web.UI.WebControls.TextBox txtNewsEmail;
         protected global::System.Web.UI.WebControls.Button btnSubscribe;

@@ -173,6 +173,24 @@
                                 <asp:DropDownList ID="ddlConcentration" runat="server" CssClass="form-select"></asp:DropDownList>
                             </div>
                         </div>
+                        <%-- Chỉ hiện khi THÊM MỚI: nhập luôn dung tích, giá, tồn kho cùng lúc với thông tin sản phẩm --%>
+                        <asp:Panel ID="pnlFirstVariant" runat="server" CssClass="mb-3">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Dung tích (ml) <span class="text-danger">*</span></label>
+                                    <asp:TextBox ID="txtFirstVolume" runat="server" CssClass="form-control" MaxLength="6" placeholder="vd: 100"></asp:TextBox>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Giá (₫) <span class="text-danger">*</span></label>
+                                    <asp:TextBox ID="txtFirstPrice" runat="server" CssClass="form-control" MaxLength="15" placeholder="vd: 2500000"></asp:TextBox>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Tồn kho <span class="text-danger">*</span></label>
+                                    <asp:TextBox ID="txtFirstStock" runat="server" CssClass="form-control" MaxLength="6" placeholder="vd: 20"></asp:TextBox>
+                                </div>
+                                <div class="col-12 form-text mt-1">Muốn thêm dung tích khác (50ml, 100ml...) thì thêm trong phần Biến thể sau khi lưu.</div>
+                            </div>
+                        </asp:Panel>
                         <div>
                             <label class="form-label">Mô tả</label>
                             <asp:TextBox ID="txtDescription" runat="server" CssClass="form-control" TextMode="MultiLine" Rows="5"></asp:TextBox>
@@ -208,12 +226,8 @@
         </div>
 
         <!-- Biến thể -->
-        <div class="card border-0 shadow-sm mt-4">
+        <asp:Panel ID="pnlVariantCard" runat="server" CssClass="card border-0 shadow-sm mt-4" Visible="false">
             <div class="card-header bg-white border-0 pt-3"><h6 class="mb-0">Biến thể (dung tích / giá / tồn kho)</h6></div>
-
-            <asp:Panel ID="pnlVariantNote" runat="server" CssClass="card-body text-muted">
-                Hãy lưu sản phẩm trước, sau đó bạn có thể thêm các biến thể (ví dụ 50ml, 100ml).
-            </asp:Panel>
 
             <asp:Panel ID="pnlVariants" runat="server" Visible="false">
                 <div class="table-responsive">
@@ -281,7 +295,7 @@
                     </div>
                 </div>
             </asp:Panel>
-        </div>
+        </asp:Panel>
 
     </asp:Panel>
 
