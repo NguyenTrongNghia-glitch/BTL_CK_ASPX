@@ -1,5 +1,6 @@
 using System;
 using System.Web.UI;
+using PerfumeShop.Helpers;
 
 namespace PerfumeShop.Admin
 {
@@ -7,12 +8,12 @@ namespace PerfumeShop.Admin
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            // TODO: bật đoạn này khi bạn đã làm xong trang đăng nhập
-            // if (Session["Role"] == null || Session["Role"].ToString() != "Admin")
-            // {
-            //     Response.Redirect("~/Login.aspx");
-            //     return;
-            // }
+            // Lớp bảo vệ thứ hai (lớp chính nằm ở Global.asax.cs -> Application_PostAcquireRequestState)
+            if (!AuthHelper.IsAdmin(Session))
+            {
+                Response.Redirect("~/Login.aspx");
+                return;
+            }
 
             litAdminName.Text = Server.HtmlEncode(Convert.ToString(Session["FullName"] ?? "Quản trị viên"));
         }

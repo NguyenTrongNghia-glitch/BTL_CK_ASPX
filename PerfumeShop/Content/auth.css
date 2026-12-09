@@ -1,0 +1,183 @@
+﻿/* Giao diện chung cho Login / Register */
+:root {
+    --ink: #1f2430; /* trùng màu sidebar của trang Admin */
+    --gold: #c9a46a;
+    --gold-dark: #a9834a;
+    --paper: #f6f1ea;
+}
+
+body.auth-body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    background: radial-gradient(1200px 600px at 10% -10%, rgba(201, 164, 106, .18), transparent 60%), radial-gradient(900px 500px at 110% 110%, rgba(31, 36, 48, .12), transparent 60%), var(--paper);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    background: #fff;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(31, 36, 48, .18);
+}
+
+/* ----- Cột thương hiệu bên trái ----- */
+.auth-brand {
+    flex: 0 0 40%;
+    background: linear-gradient(160deg, #2a3040 0%, var(--ink) 55%, #151922 100%);
+    color: #e9e4da;
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+}
+
+    .auth-brand::after {
+        content: "";
+        position: absolute;
+        right: -60px;
+        bottom: -60px;
+        width: 220px;
+        height: 220px;
+        border: 1px solid rgba(201, 164, 106, .35);
+        border-radius: 50%;
+        box-shadow: 0 0 0 28px rgba(201, 164, 106, .06), 0 0 0 56px rgba(201, 164, 106, .04);
+    }
+
+    .auth-brand .logo {
+        font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        font-size: 2rem;
+        letter-spacing: .18em;
+        color: var(--gold);
+        margin: 0;
+    }
+
+    .auth-brand .tagline {
+        font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        font-size: 1.6rem;
+        line-height: 1.35;
+        margin: 0 0 .75rem;
+        color: #fff;
+    }
+
+    .auth-brand p.sub {
+        margin: 0;
+        color: #a8aebd;
+        font-size: .95rem;
+    }
+
+/* ----- Cột form bên phải ----- */
+.auth-form {
+    flex: 1;
+    padding: 3rem 2.75rem;
+}
+
+    .auth-form h1 {
+        font-size: 1.65rem;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: .25rem;
+    }
+
+    .auth-form .lead-sm {
+        color: #6c7385;
+        margin-bottom: 1.5rem;
+    }
+
+    .auth-form .form-label {
+        font-weight: 500;
+        font-size: .9rem;
+        color: #3b4254;
+    }
+
+    .auth-form .form-control {
+        padding: .65rem .85rem;
+        border-radius: .6rem;
+    }
+
+        .auth-form .form-control:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 .2rem rgba(201, 164, 106, .25);
+        }
+
+.btn-gold {
+    background: var(--ink);
+    color: #fff;
+    border: 0;
+    padding: .7rem 1rem;
+    border-radius: .6rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    transition: background .15s ease, transform .05s ease;
+}
+
+    .btn-gold:hover {
+        background: var(--gold-dark);
+        color: #fff;
+    }
+
+    .btn-gold:active {
+        transform: translateY(1px);
+    }
+
+.auth-form a {
+    color: var(--gold-dark);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+    .auth-form a:hover {
+        text-decoration: underline;
+    }
+
+.pw-wrap {
+    position: relative;
+}
+
+    .pw-wrap .form-control {
+        padding-right: 2.75rem;
+    }
+
+.pw-toggle {
+    position: absolute;
+    top: 50%;
+    right: .6rem;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: #6c7385;
+    padding: .25rem .4rem;
+}
+
+    .pw-toggle:hover {
+        color: var(--ink);
+    }
+
+/* ----- Màn hình nhỏ ----- */
+@media (max-width: 767.98px) {
+    .auth-card {
+        flex-direction: column;
+    }
+
+    .auth-brand {
+        flex: none;
+        padding: 1.75rem 1.5rem;
+    }
+
+        .auth-brand .tagline,
+        .auth-brand p.sub,
+        .auth-brand::after {
+            display: none;
+        }
+
+    .auth-form {
+        padding: 2rem 1.5rem;
+    }
+}

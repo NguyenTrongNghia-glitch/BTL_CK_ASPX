@@ -8,10 +8,10 @@
         <EntityTypeShape EntityType="PerfumeShopDBModel.Brand" Width="1.5" PointX="0.5" PointY="2.625" IsExpanded="true" />
         <EntityTypeShape EntityType="PerfumeShopDBModel.Concentration" Width="1.5" PointX="0.5" PointY="0.5" IsExpanded="true" />
         <EntityTypeShape EntityType="PerfumeShopDBModel.Favorite" Width="1.5" PointX="5.25" PointY="0.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="PerfumeShopDBModel.OrderDetail" Width="1.5" PointX="7.625" PointY="4.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="PerfumeShopDBModel.Order" Width="1.5" PointX="2.75" PointY="7.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="PerfumeShopDBModel.OrderDetail" Width="1.5" PointX="10.125" PointY="0.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="PerfumeShopDBModel.Order" Width="1.5" PointX="7.875" PointY="4.5" IsExpanded="true" />
         <EntityTypeShape EntityType="PerfumeShopDBModel.Product" Width="1.5" PointX="3" PointY="0.625" IsExpanded="true" />
-        <EntityTypeShape EntityType="PerfumeShopDBModel.ProductVariant" Width="1.5" PointX="7.5" PointY="0.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="PerfumeShopDBModel.ProductVariant" Width="1.5" PointX="7.5" PointY="0.5" IsExpanded="true" />
         <EntityTypeShape EntityType="PerfumeShopDBModel.ScentGroup" Width="1.5" PointX="0.5" PointY="5.375" IsExpanded="true" />
         <EntityTypeShape EntityType="PerfumeShopDBModel.User" Width="1.5" PointX="4.875" PointY="3.875" IsExpanded="true" />
         <AssociationConnector Association="PerfumeShopDBModel.FK_Products_Brands" ManuallyRouted="false" />

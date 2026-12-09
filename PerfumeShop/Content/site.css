@@ -1,0 +1,681 @@
+﻿/* =====================================================================
+   PerfumeShop - giao diện trang bán hàng (Site.Master, Default, Products)
+   Bảng màu trùng với trang Admin và trang đăng nhập.
+   ===================================================================== */
+:root {
+    --ink: #1f2430;
+    --ink-soft: #2a3040;
+    --gold: #c9a46a;
+    --gold-dark: #a9834a;
+    --paper: #f6f1ea;
+    --line: #e7e1d6;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #2b2f3a;
+    background: #fff;
+}
+
+a {
+    color: inherit;
+}
+
+/* ===== Thanh thông báo trên cùng ===== */
+.promo-bar {
+    background: var(--ink);
+    color: #d9d3c6;
+    font-size: .82rem;
+    padding: .4rem 0;
+}
+
+/* ===== Header ===== */
+.site-header {
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.brand-logo {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 1.7rem;
+    letter-spacing: .16em;
+    color: var(--ink) !important;
+}
+
+.site-header .nav-link {
+    color: var(--ink);
+    font-weight: 500;
+    padding: .9rem .9rem;
+}
+
+    .site-header .nav-link:hover,
+    .site-header .nav-link:focus {
+        color: var(--gold-dark);
+    }
+
+/* Menu lớn */
+.mega-menu {
+    padding: 1.25rem 1.5rem;
+    border: 0;
+    border-top: 2px solid var(--gold);
+    border-radius: 0 0 .75rem .75rem;
+    box-shadow: 0 18px 40px rgba(31, 36, 48, .15);
+    min-width: min(720px, 94vw);
+}
+
+.mega-title {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--gold-dark);
+    font-weight: 600;
+    margin-bottom: .4rem;
+}
+
+.dropdown-item {
+    border-radius: .4rem;
+}
+
+    .dropdown-item:hover {
+        background: var(--paper);
+        color: var(--ink);
+    }
+
+.brand-menu {
+    max-height: 360px;
+    overflow-y: auto;
+    min-width: 220px;
+}
+
+@media (min-width: 992px) {
+    /* Mở menu khi rê chuột trên máy tính */
+    .site-header .dropdown:hover > .dropdown-menu {
+        display: block;
+        margin-top: 0;
+    }
+
+    .mega-menu {
+        left: 0;
+    }
+}
+
+/* Ô tìm kiếm */
+.search-box {
+    position: relative;
+    min-width: 240px;
+}
+
+    .search-box .form-control {
+        border-radius: 2rem;
+        padding: .45rem 2.6rem .45rem 1rem;
+        background: var(--paper);
+        border: 1px solid transparent;
+    }
+
+        .search-box .form-control:focus {
+            background: #fff;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 .2rem rgba(201, 164, 106, .25);
+        }
+
+.btn-search {
+    position: absolute;
+    top: 50%;
+    right: .85rem;
+    transform: translateY(-50%);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+/* Biểu tượng bên phải */
+.header-icons {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 1.3rem;
+    padding: .35rem .5rem;
+    border-radius: .5rem;
+}
+
+    .icon-link:hover {
+        background: var(--paper);
+        color: var(--gold-dark);
+    }
+
+.account-name {
+    font-size: .9rem;
+    font-weight: 500;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: var(--gold-dark);
+    color: #fff;
+    font-size: .65rem;
+    line-height: 1;
+    padding: .2rem .35rem;
+    border-radius: 1rem;
+}
+
+.btn-register {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 2rem;
+    padding: .35rem .9rem;
+}
+
+    .btn-register:hover {
+        background: var(--gold-dark);
+        color: #fff;
+    }
+
+/* ===== Banner ===== */
+.hero .carousel-indicators [data-bs-target] {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.hero-slide {
+    min-height: 460px;
+    display: flex;
+    align-items: center;
+    color: #fff;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+/* Nền gradient thay cho ảnh banner. Muốn dùng ảnh: background-image: url('images/banners/xxx.jpg'); */
+.hero-1 {
+    background: radial-gradient(900px 400px at 85% 20%, rgba(201,164,106,.35), transparent 60%), linear-gradient(120deg, #151922 0%, #2a3040 60%, #3a2f2a 100%);
+}
+
+.hero-2 {
+    background: radial-gradient(800px 420px at 15% 90%, rgba(201,164,106,.30), transparent 60%), linear-gradient(120deg, #2b2233 0%, #1f2430 55%, #12151c 100%);
+}
+
+.hero-3 {
+    background: radial-gradient(900px 400px at 80% 80%, rgba(255,226,180,.28), transparent 60%), linear-gradient(120deg, #3a2a22 0%, #2a3040 55%, #1b1f2a 100%);
+}
+
+.hero-slide::after {
+    content: "";
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    width: 280px;
+    height: 280px;
+    transform: translateY(-50%);
+    border: 1px solid rgba(201, 164, 106, .4);
+    border-radius: 50%;
+    box-shadow: 0 0 0 36px rgba(201, 164, 106, .06), 0 0 0 72px rgba(201, 164, 106, .04);
+}
+
+.hero-text {
+    max-width: 560px;
+    position: relative;
+    z-index: 1;
+    padding: 2rem 0 3rem;
+}
+
+.hero-eyebrow {
+    display: inline-block;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    font-size: .8rem;
+    margin-bottom: .75rem;
+}
+
+.hero-text h2 {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+}
+
+.hero-text p {
+    color: #cfd3dc;
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+}
+
+.btn-hero {
+    background: var(--gold);
+    color: var(--ink);
+    font-weight: 600;
+    padding: .7rem 1.8rem;
+    border-radius: 2rem;
+    letter-spacing: .03em;
+}
+
+    .btn-hero:hover {
+        background: #fff;
+        color: var(--ink);
+    }
+
+@media (max-width: 767.98px) {
+    .hero-slide {
+        min-height: 380px;
+    }
+
+        .hero-slide::after {
+            display: none;
+        }
+}
+
+/* ===== Khối chung ===== */
+.section {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+}
+
+.section-head {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+    .section-head h2 {
+        font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: .25rem;
+    }
+
+    .section-head p {
+        color: #7a8092;
+        margin-bottom: 0;
+    }
+
+/* ===== Ô danh mục Nam / Nữ / Unisex ===== */
+.cat-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 260px;
+    padding: 1.75rem;
+    border-radius: 1rem;
+    color: #fff;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+    .cat-tile:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 36px rgba(31, 36, 48, .22);
+        color: #fff;
+    }
+
+.cat-men {
+    background: linear-gradient(150deg, #223049 0%, #141a28 100%);
+}
+
+.cat-women {
+    background: linear-gradient(150deg, #7b4a5a 0%, #3b2230 100%);
+}
+
+.cat-unisex {
+    background: linear-gradient(150deg, #4b5a4a 0%, #222c24 100%);
+}
+
+.cat-icon {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    font-size: 4.5rem;
+    color: rgba(255, 255, 255, .12);
+    line-height: 1;
+}
+
+.cat-name {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
+.cat-count {
+    color: #cfd3dc;
+    font-size: .9rem;
+    margin-bottom: .75rem;
+}
+
+.cat-link {
+    color: var(--gold);
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+/* ===== Vì sao chọn chúng tôi ===== */
+.why-section {
+    background: var(--paper);
+}
+
+.why-item {
+    text-align: center;
+    background: #fff;
+    border-radius: 1rem;
+    padding: 1.75rem 1.25rem;
+    height: 100%;
+    box-shadow: 0 4px 16px rgba(31, 36, 48, .05);
+}
+
+.why-icon {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--gold);
+    font-size: 1.6rem;
+}
+
+.why-item h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.why-item p {
+    color: #7a8092;
+    font-size: .9rem;
+    margin-bottom: 0;
+}
+
+/* ===== Đăng ký nhận ưu đãi ===== */
+.newsletter {
+    background: linear-gradient(120deg, #151922 0%, #2a3040 100%);
+    color: #fff;
+    padding: 3rem 0;
+}
+
+    .newsletter h2 {
+        font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--gold);
+    }
+
+    .newsletter p {
+        color: #cfd3dc;
+    }
+
+    .newsletter .form-control {
+        border-radius: 2rem 0 0 2rem;
+        padding: .75rem 1.25rem;
+        border: 0;
+    }
+
+        .newsletter .form-control:focus {
+            box-shadow: 0 0 0 .2rem rgba(201, 164, 106, .35);
+        }
+
+.btn-gold-solid {
+    background: var(--gold);
+    color: var(--ink);
+    font-weight: 600;
+    border-radius: 0 2rem 2rem 0;
+    padding: .75rem 1.75rem;
+}
+
+    .btn-gold-solid:hover {
+        background: #fff;
+        color: var(--ink);
+    }
+
+.news-msg {
+    margin-top: .75rem;
+    font-size: .9rem;
+}
+
+.news-ok {
+    color: #9fe0b2;
+}
+
+.news-bad {
+    color: #ffb4b4;
+}
+
+/* ===== Footer ===== */
+.site-footer {
+    background: #151922;
+    color: #a8aebd;
+    padding: 3.5rem 0 1.5rem;
+    font-size: .92rem;
+}
+
+.footer-logo {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-size: 1.7rem;
+    letter-spacing: .16em;
+    color: var(--gold);
+    margin-bottom: .75rem;
+}
+
+.footer-title {
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: .8rem;
+    margin-bottom: 1rem;
+}
+
+.footer-links li {
+    margin-bottom: .45rem;
+}
+
+.footer-links a, .footer-contact a {
+    color: #a8aebd;
+    text-decoration: none;
+}
+
+    .footer-links a:hover {
+        color: var(--gold);
+    }
+
+.footer-contact li {
+    display: flex;
+    gap: .6rem;
+    margin-bottom: .6rem;
+}
+
+.footer-contact i {
+    color: var(--gold);
+    margin-top: .15rem;
+}
+
+.social a {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 50%;
+    color: #fff;
+    margin-right: .4rem;
+    text-decoration: none;
+}
+
+    .social a:hover {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--ink);
+    }
+
+.footer-bottom {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    text-align: center;
+    font-size: .85rem;
+}
+
+/* ===== Trang danh sách sản phẩm ===== */
+.filter-group {
+    margin-bottom: 1.5rem;
+}
+
+.filter-title {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--gold-dark);
+    font-weight: 600;
+    padding-bottom: .4rem;
+    margin-bottom: .5rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.filter-link {
+    display: block;
+    padding: .28rem .5rem;
+    border-radius: .4rem;
+    color: #3b4254;
+    text-decoration: none;
+    font-size: .93rem;
+}
+
+    .filter-link:hover {
+        background: var(--paper);
+    }
+
+    .filter-link.active {
+        background: var(--ink);
+        color: #fff;
+    }
+
+.sort-pill {
+    display: inline-block;
+    padding: .25rem .75rem;
+    margin-left: .25rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    font-size: .85rem;
+    text-decoration: none;
+    color: #3b4254;
+}
+
+    .sort-pill:hover {
+        border-color: var(--gold);
+    }
+
+    .sort-pill.active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #fff;
+    }
+
+.p-card {
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    overflow: hidden;
+    background: #fff;
+    height: 100%;
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+
+    .p-card:hover {
+        box-shadow: 0 14px 30px rgba(31, 36, 48, .12);
+        transform: translateY(-3px);
+    }
+
+.p-img {
+    aspect-ratio: 1 / 1;
+    background: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+    .p-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        padding: .75rem;
+    }
+
+.p-ph {
+    font-size: 3rem;
+    color: #cbbf9f;
+}
+
+.p-body {
+    padding: .85rem 1rem 1rem;
+}
+
+.p-brand {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--gold-dark);
+    font-weight: 600;
+}
+
+.p-name {
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+    margin: .15rem 0 .25rem;
+    min-height: 2.6em;
+}
+
+.p-meta {
+    font-size: .8rem;
+    color: #8a90a0;
+    margin-bottom: .35rem;
+}
+
+.p-price {
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.empty-box {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #7a8092;
+    background: var(--paper);
+    border-radius: 1rem;
+}
+
+    .empty-box i {
+        font-size: 2.5rem;
+    }
+
+.pagination .page-link {
+    color: var(--ink);
+}
+
+.pagination .active .page-link {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+}

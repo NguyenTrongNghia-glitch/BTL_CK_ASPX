@@ -1,0 +1,178 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="PerfumeShop.SiteMaster" %>
+
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PerfumeShop</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="~/Content/site.css" rel="stylesheet" runat="server" />
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+
+        <!-- THANH THÔNG BÁO TRÊN CÙNG -->
+        <div class="promo-bar">
+            <div class="container d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-truck me-1"></i>Miễn phí giao hàng cho đơn từ 1.000.000 ₫</span>
+                <span class="d-none d-md-inline"><i class="bi bi-telephone me-1"></i>Hotline: 0900 000 000</span>
+            </div>
+        </div>
+
+        <!-- HEADER -->
+        <header class="site-header">
+            <nav class="navbar navbar-expand-lg">
+                <div class="container">
+                    <a class="navbar-brand brand-logo" href="<%= ResolveUrl("~/Default.aspx") %>">PERFUMESHOP</a>
+
+                    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Mở menu">
+                        <i class="bi bi-list fs-2"></i>
+                    </button>
+
+                    <div class="collapse navbar-collapse" id="mainNav">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link" href="<%= ResolveUrl("~/Default.aspx") %>">Trang chủ</a>
+                            </li>
+
+                            <!-- Menu nước hoa -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="<%= ResolveUrl("~/Products.aspx") %>" role="button" data-bs-toggle="dropdown">Nước hoa</a>
+                                <div class="dropdown-menu mega-menu">
+                                    <div class="row g-3">
+                                        <div class="col-lg-4">
+                                            <div class="mega-title">Giới tính</div>
+                                            <ul class="list-unstyled mb-0">
+                                                <li><a class="dropdown-item" href="<%= ResolveUrl("~/Products.aspx?gender=Nam") %>">Nước hoa Nam</a></li>
+                                                <li><a class="dropdown-item" href="<%= ResolveUrl("~/Products.aspx?gender=" + HttpUtility.UrlEncode("Nữ")) %>">Nước hoa Nữ</a></li>
+                                                <li><a class="dropdown-item" href="<%= ResolveUrl("~/Products.aspx?gender=Unisex") %>">Nước hoa Unisex</a></li>
+                                                <li><a class="dropdown-item fw-semibold" href="<%= ResolveUrl("~/Products.aspx") %>">Xem tất cả</a></li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="mega-title">Nhóm hương</div>
+                                            <ul class="list-unstyled mb-0">
+                                                <asp:Repeater ID="rptScents" runat="server">
+                                                    <ItemTemplate>
+                                                        <li><a class="dropdown-item" href='<%# ResolveUrl("~/Products.aspx?scent=" + Eval("Id")) %>'><%#: Eval("Name") %></a></li>
+                                                    </ItemTemplate>
+                                                </asp:Repeater>
+                                            </ul>
+                                        </div>
+                                        <div class="col-lg-4">
+                                            <div class="mega-title">Nồng độ</div>
+                                            <ul class="list-unstyled mb-0">
+                                                <asp:Repeater ID="rptConcs" runat="server">
+                                                    <ItemTemplate>
+                                                        <li><a class="dropdown-item" href='<%# ResolveUrl("~/Products.aspx?conc=" + Eval("Id")) %>'><%#: Eval("Name") %></a></li>
+                                                    </ItemTemplate>
+                                                </asp:Repeater>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- Menu thương hiệu -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Thương hiệu</a>
+                                <ul class="dropdown-menu brand-menu">
+                                    <asp:Repeater ID="rptBrands" runat="server">
+                                        <ItemTemplate>
+                                            <li><a class="dropdown-item" href='<%# ResolveUrl("~/Products.aspx?brand=" + Eval("Id")) %>'><%#: Eval("Name") %></a></li>
+                                        </ItemTemplate>
+                                    </asp:Repeater>
+                                </ul>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link" href="#contact">Liên hệ</a>
+                            </li>
+                        </ul>
+
+                        <!-- Tìm kiếm -->
+                        <asp:Panel ID="pnlSearch" runat="server" DefaultButton="btnSearch" CssClass="search-box me-lg-3 mb-3 mb-lg-0">
+                            <asp:TextBox ID="txtSearch" runat="server" CssClass="form-control" MaxLength="100" placeholder="Tìm nước hoa, thương hiệu..."></asp:TextBox>
+                            <asp:LinkButton ID="btnSearch" runat="server" CssClass="btn-search" ToolTip="Tìm kiếm" OnClick="btnSearch_Click"><i class="bi bi-search"></i></asp:LinkButton>
+                        </asp:Panel>
+
+                        <!-- Yêu thích, giỏ hàng, tài khoản -->
+                        <div class="header-icons">
+                            <a class="icon-link" href="#" title="Yêu thích (sắp ra mắt)"><i class="bi bi-heart"></i></a>
+                            <a class="icon-link position-relative" href="#" title="Giỏ hàng (sắp ra mắt)">
+                                <i class="bi bi-bag"></i>
+                                <span class="cart-badge">0</span>
+                            </a>
+                            <asp:Literal ID="litAccount" runat="server"></asp:Literal>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- NỘI DUNG TỪNG TRANG -->
+        <main>
+            <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
+        </main>
+
+        <!-- FOOTER (thông tin bên dưới là thông tin giả - hãy sửa lại cho đúng) -->
+        <footer class="site-footer" id="contact">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-12 col-lg-4">
+                        <div class="footer-logo">PERFUMESHOP</div>
+                        <p class="mb-3">Cửa hàng nước hoa chính hãng. Mỗi mùi hương là một câu chuyện riêng, hãy để chúng tôi giúp bạn tìm ra câu chuyện của mình.</p>
+                        <div class="social">
+                            <a href="#" title="Facebook"><i class="bi bi-facebook"></i></a>
+                            <a href="#" title="Instagram"><i class="bi bi-instagram"></i></a>
+                            <a href="#" title="TikTok"><i class="bi bi-tiktok"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-2">
+                        <div class="footer-title">Về chúng tôi</div>
+                        <ul class="list-unstyled footer-links">
+                            <li><a href="<%= ResolveUrl("~/Default.aspx") %>">Trang chủ</a></li>
+                            <li><a href="<%= ResolveUrl("~/Products.aspx") %>">Sản phẩm</a></li>
+                            <li><a href="#">Giới thiệu</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="footer-title">Chăm sóc khách hàng</div>
+                        <ul class="list-unstyled footer-links">
+                            <li><a href="#">Chính sách đổi trả</a></li>
+                            <li><a href="#">Chính sách vận chuyển</a></li>
+                            <li><a href="#">Hướng dẫn thanh toán</a></li>
+                            <li><a href="#">Chính sách bảo mật</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-12 col-lg-3">
+                        <div class="footer-title">Liên hệ</div>
+                        <ul class="list-unstyled footer-contact">
+                            <li><i class="bi bi-geo-alt"></i>123 Đường Mẫu, Phường 1, Quận 1, TP. Hồ Chí Minh</li>
+                            <li><i class="bi bi-telephone"></i>0900 000 000</li>
+                            <li><i class="bi bi-envelope"></i>support@perfumeshop.local</li>
+                            <li><i class="bi bi-clock"></i>8:30 - 21:30 mỗi ngày</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="footer-bottom">
+                    &copy; <%= DateTime.Now.Year %> PerfumeShop. Dự án học tập.
+                </div>
+            </div>
+        </footer>
+
+    </form>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
