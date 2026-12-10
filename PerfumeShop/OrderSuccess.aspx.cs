@@ -1,0 +1,82 @@
+﻿using System;
+using System.Linq;
+using System.Text;
+using System.Web;
+using PerfumeShop.Helpers;
+
+namespace PerfumeShop
+{
+    /// <summary>Trang "Đặt hàng thành công": OrderSuccess.aspx?id=... (chỉ chủ đơn hàng mới xem được).</summary>
+    public partial class OrderSuccess : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!AuthHelper.IsLoggedIn(Session))
+            {
+                Response.Redirect("~/Login.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+                return;
+            }
+
+            int id;
+            int.TryParse(Request.QueryString["id"], out id);
+            int uid = ShopHelper.CurrentUserId(Session);
+
+            using (var db = new PerfumeShopDBEntities())
+            {
+                // Lọc theo UserId để không ai xem được đơn của người khác bằng cách đoán số id
+                var o = db.Orders.Where(x => x.OrderId == id && x.UserId == uid).FirstOrDefault();
+                if (o == null)
+                {
+                    pnlOk.Visible = false;
+                    pnlNotFound.Visible = true;
+                    return;
+                }
+
+                litOrderId.Text = o.OrderId.ToString();
+                litTotal.Text = ShopHelper.Money(o.TotalAmount);
+
+                litInfo.Text = "<dl class='pd-info-grid'>"
+                    + Row("Người nhận", o.ReceiverName)
+                    + Row("Số điện thoại", o.Phone)
+                    + Row("Địa chỉ", o.Address)
+                    + Row("Thanh toán", o.PaymentMethod)
+                    + Row("Trạng thái", o.Status)
+                    + (string.IsNullOrWhiteSpace(o.Note) ? "" : Row("Ghi chú", o.Note))
+                    + "</dl>";
+
+                var lines = db.OrderDetails
+                    .Where(d => d.OrderId == id)
+                    .Select(d => new
+                    {
+                        d.Quantity,
+                        d.UnitPrice,
+                        d.ProductVariant.VolumeMl,
+                        d.ProductVariant.ProductId,
+                        Name = d.ProductVariant.Product.Name,
+                        Brand = d.ProductVariant.Product.Brand.BrandName,
+                        d.ProductVariant.Product.ImageUrl
+                    })
+                    .ToList();
+
+                var sb = new StringBuilder();
+                foreach (var l in lines)
+                {
+                    sb.Append("<div class='co-line'>");
+                    sb.Append("<a class='co-thumb' href='" + ResolveUrl("~/ProductDetail.aspx?id=" + l.ProductId) + "'>" + ShopHelper.ImageHtml(l.ImageUrl, l.Name) + "</a>");
+                    sb.Append("<div class='co-line-info'><div class='co-line-brand'>" + HttpUtility.HtmlEncode(l.Brand) + "</div>");
+                    sb.Append("<div class='co-line-name'>" + HttpUtility.HtmlEncode(l.Name) + "</div>");
+                    sb.Append("<div class='co-line-meta'>" + l.VolumeMl + "ml &times; " + l.Quantity + "</div></div>");
+                    sb.Append("<div class='co-line-total'>" + ShopHelper.Money(l.UnitPrice * l.Quantity) + "</div>");
+                    sb.Append("</div>");
+                }
+                litItems.Text = sb.ToString();
+            }
+        }
+
+        private static string Row(string label, string value)
+        {
+            return "<div><dt>" + HttpUtility.HtmlEncode(label) + "</dt><dd>" + HttpUtility.HtmlEncode(value ?? "") + "</dd></div>";
+        }
+    }
+}

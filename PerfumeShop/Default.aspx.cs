@@ -89,7 +89,7 @@ namespace PerfumeShop
                     PriceText = PriceText(r.MinPrice, r.MaxPrice),
                     // Chưa có trang chi tiết sản phẩm -> tạm dẫn sang danh sách đã lọc theo tên.
                     // Khi có ProductDetail.aspx, đổi thành: ResolveUrl("~/ProductDetail.aspx?id=" + r.ProductId)
-                    Url = ResolveUrl("~/Products.aspx?q=" + HttpUtility.UrlEncode(r.Name))
+                    Url = ResolveUrl("~/ProductDetail.aspx?id=" + r.ProductId)
                 }).ToList();
 
                 // Chia thành từng trang 4 sản phẩm

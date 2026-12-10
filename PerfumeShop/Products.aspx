@@ -47,20 +47,20 @@
 
                 <div class="row g-3 row-cols-2 row-cols-md-3">
                     <asp:Repeater ID="rptProducts" runat="server">
-                        <ItemTemplate>
-                            <div class="col">
-                                <div class="p-card">
-                                    <div class="p-img"><%# Eval("ImgHtml") %></div>
-                                    <div class="p-body">
-                                        <div class="p-brand"><%#: Eval("Brand") %></div>
-                                        <div class="p-name"><%#: Eval("Name") %></div>
-                                        <div class="p-meta"><%#: Eval("Gender") %><%# Eval("Volumes") %></div>
-                                        <div class="p-price"><%#: Eval("PriceText") %></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </ItemTemplate>
-                    </asp:Repeater>
+                      <ItemTemplate>
+                         <div class="col">
+                         <a class="p-card p-card-link" href='<%# Eval("Url") %>'>
+                         <div class="p-img"><%# Eval("ImgHtml") %></div>
+                         <div class="p-body">
+                    <div class="p-brand"><%#: Eval("Brand") %></div>
+                    <div class="p-name"><%#: Eval("Name") %></div>
+                    <div class="p-meta"><%#: Eval("Gender") %><%# Eval("Volumes") %></div>
+                    <div class="p-price"><%#: Eval("PriceText") %></div>
+                </div>
+            </a>
+        </div>
+    </ItemTemplate>
+</asp:Repeater>
                 </div>
 
                 <asp:Literal ID="litPager" runat="server"></asp:Literal>

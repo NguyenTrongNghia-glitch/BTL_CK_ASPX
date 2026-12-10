@@ -34,5 +34,6 @@ namespace PerfumeShop
         public virtual DbSet<ProductVariant> ProductVariants { get; set; }
         public virtual DbSet<ScentGroup> ScentGroups { get; set; }
         public virtual DbSet<User> Users { get; set; }
+        public virtual DbSet<CartItem> CartItems { get; set; }
     }
 }

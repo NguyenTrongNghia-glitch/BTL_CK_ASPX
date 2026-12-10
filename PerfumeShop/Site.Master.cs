@@ -9,6 +9,11 @@ namespace PerfumeShop
     /// <summary>Master Page dùng chung cho các trang bán hàng (header, menu, footer).</summary>
     public partial class SiteMaster : System.Web.UI.MasterPage
     {
+        protected int CartCount
+        {
+            get { return ShopHelper.CartCount(Session); }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             BuildAccount();

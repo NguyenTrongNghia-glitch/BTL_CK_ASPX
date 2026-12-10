@@ -18,6 +18,7 @@ namespace PerfumeShop
         public ProductVariant()
         {
             this.OrderDetails = new HashSet<OrderDetail>();
+            this.CartItems = new HashSet<CartItem>();
         }
     
         public int VariantId { get; set; }
@@ -29,5 +30,7 @@ namespace PerfumeShop
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
         public virtual Product Product { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<CartItem> CartItems { get; set; }
     }
 }

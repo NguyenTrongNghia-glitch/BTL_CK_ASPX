@@ -19,6 +19,7 @@ namespace PerfumeShop
         {
             this.Favorites = new HashSet<Favorite>();
             this.Orders = new HashSet<Order>();
+            this.CartItems = new HashSet<CartItem>();
         }
     
         public int UserId { get; set; }
@@ -35,5 +36,7 @@ namespace PerfumeShop
         public virtual ICollection<Favorite> Favorites { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Order> Orders { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<CartItem> CartItems { get; set; }
     }
 }

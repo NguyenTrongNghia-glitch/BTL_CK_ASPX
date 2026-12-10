@@ -1,0 +1,420 @@
+﻿/* ===== Trang chi tiết sản phẩm + Thanh toán (dùng biến màu của site.css) ===== */
+
+/* Ảnh */
+.pd-image {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+    .pd-image img {
+        max-width: 78%;
+        max-height: 90%;
+        object-fit: contain;
+    }
+
+    .pd-image .p-ph {
+        font-size: 4rem;
+        color: var(--gold);
+    }
+
+/* Tiêu đề, giá */
+.pd-brand {
+    font-size: .8rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    font-weight: 600;
+}
+
+.pd-name {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: .2rem 0 .6rem;
+    line-height: 1.15;
+}
+
+.pd-price {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.pd-stock {
+    font-size: .85rem;
+    margin: .25rem 0 1.1rem;
+}
+
+    .pd-stock.ok {
+        color: #3c7a4b;
+    }
+
+    .pd-stock.out {
+        color: #b3412f;
+    }
+
+/* Chọn dung tích */
+.pd-label {
+    font-size: .75rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #6b6b6b;
+    margin-bottom: .5rem;
+}
+
+.pd-variants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-bottom: 1.3rem;
+}
+
+.pd-variant {
+    padding: .55rem 1.2rem;
+    border: 1px solid var(--line);
+    background: #fff;
+    cursor: pointer;
+    letter-spacing: .06em;
+    font-weight: 600;
+    font-size: .9rem;
+    transition: border-color .15s, background .15s;
+}
+
+    .pd-variant:hover {
+        border-color: var(--gold);
+    }
+
+.btn-check:checked + .pd-variant {
+    border-color: var(--ink);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.btn-check:focus-visible + .pd-variant {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.pd-variant.is-out {
+    color: #9a9a9a;
+    text-decoration: line-through;
+}
+
+/* Số lượng + nút mua */
+.pd-buy {
+    display: flex;
+    gap: .75rem;
+    align-items: stretch;
+    margin-bottom: .75rem;
+}
+
+.qty-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+.qty-btn {
+    border: 0;
+    background: transparent;
+    width: 2.4rem;
+    height: 100%;
+    font-size: 1.1rem;
+    color: var(--ink);
+}
+
+    .qty-btn:hover {
+        background: var(--paper);
+    }
+
+.qty-input.form-control, .qty-input {
+    width: 3rem;
+    border: 0;
+    text-align: center;
+    background: transparent;
+    font-weight: 600;
+    padding: 0;
+    outline: none;
+    box-shadow: none;
+}
+
+.pd-btn-add, .pd-btn-buy {
+    border-radius: 0;
+    padding: .8rem 1rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    font-size: .85rem;
+}
+
+.pd-btn-add {
+    flex: 1;
+    background: var(--ink);
+    color: #fff;
+    border: 1px solid var(--ink);
+}
+
+    .pd-btn-add:hover {
+        background: var(--ink-soft);
+        color: #fff;
+    }
+
+.pd-btn-buy {
+    width: 100%;
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+}
+
+    .pd-btn-buy:hover {
+        background: var(--ink);
+        color: #fff;
+    }
+
+    .pd-btn-add:disabled, .pd-btn-buy:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+.pd-hotline {
+    margin: 1.2rem 0 1.6rem;
+    font-size: .9rem;
+    color: #555;
+}
+
+/* Thông tin sản phẩm */
+.pd-info-title {
+    font-size: .78rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding-bottom: .7rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.pd-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+}
+
+    .pd-info-grid > div {
+        padding: .75rem 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .pd-info-grid dt {
+        font-size: .72rem;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: #6b6b6b;
+        font-weight: 500;
+    }
+
+    .pd-info-grid dd {
+        margin: .15rem 0 0;
+        font-weight: 500;
+    }
+
+        .pd-info-grid dd a {
+            color: var(--ink);
+            text-decoration: none;
+            border-bottom: 1px solid var(--gold);
+        }
+
+/* Mô tả */
+.pd-desc {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    max-width: 860px;
+}
+
+    .pd-desc h2 {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.8rem;
+        margin-bottom: .8rem;
+    }
+
+    .pd-desc p {
+        line-height: 1.8;
+        color: #333;
+    }
+
+/* ===== Thanh toán ===== */
+.co-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 600;
+}
+
+.co-box {
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 1.4rem;
+}
+
+.co-box-title {
+    font-size: .8rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.co-payment label {
+    margin-left: .4rem;
+    margin-right: 1.2rem;
+}
+
+.co-line {
+    display: flex;
+    gap: .8rem;
+    align-items: center;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.co-thumb {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    background: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+    .co-thumb img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+.co-line-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.co-line-brand {
+    font-size: .7rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+}
+
+.co-line-name {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.co-line-meta {
+    font-size: .85rem;
+    color: #666;
+}
+
+.co-line-warn {
+    font-size: .8rem;
+    color: #b3412f;
+}
+
+.co-line-total {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.co-sum {
+    display: flex;
+    justify-content: space-between;
+    padding: .55rem 0;
+}
+
+.co-sum-total {
+    border-top: 1px solid var(--line);
+    margin-top: .3rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+/* ===== Đặt hàng thành công ===== */
+.os-check {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #3c7a4b;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+}
+
+.os-head {
+    padding: 1rem 0;
+}
+
+/* ===== Trang cá nhân / lịch sử mua hàng ===== */
+.oh-card {
+    margin-bottom: 1rem;
+}
+
+.oh-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: .6rem;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: .2rem;
+}
+
+.oh-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-top: .8rem;
+}
+
+.oh-total {
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+
+.oh-note {
+    margin-top: .7rem;
+    padding: .55rem .75rem;
+    background: var(--paper);
+    font-size: .85rem;
+    color: #555;
+}
+
+.oh-note-warn {
+    color: #8a4b12;
+}
+
+.oh-cancel {
+    margin-top: .8rem;
+}
+
+@media (max-width: 575.98px) {
+    .pd-name {
+        font-size: 1.9rem;
+    }
+
+    .pd-buy {
+        flex-direction: column;
+    }
+
+    .qty-box {
+        justify-content: center;
+        padding: .3rem 0;
+    }
+}

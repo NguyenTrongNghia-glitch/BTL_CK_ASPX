@@ -23,6 +23,9 @@
         <AssociationConnector Association="PerfumeShopDBModel.FK_Orders_Users" ManuallyRouted="false" />
         <AssociationConnector Association="PerfumeShopDBModel.FK_Products_ScentGroups" ManuallyRouted="false" />
         <AssociationConnector Association="PerfumeShopDBModel.FK_ProductVariants_Products" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="PerfumeShopDBModel.CartItem" Width="1.5" PointX="10.75" PointY="3.75" />
+        <AssociationConnector Association="PerfumeShopDBModel.FK_CartItems_ProductVariants" />
+        <AssociationConnector Association="PerfumeShopDBModel.FK_CartItems_Users" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

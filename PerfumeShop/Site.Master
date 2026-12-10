@@ -105,9 +105,9 @@
                         <!-- Yêu thích, giỏ hàng, tài khoản -->
                         <div class="header-icons">
                             <a class="icon-link" href="#" title="Yêu thích (sắp ra mắt)"><i class="bi bi-heart"></i></a>
-                            <a class="icon-link position-relative" href="#" title="Giỏ hàng (sắp ra mắt)">
-                                <i class="bi bi-bag"></i>
-                                <span class="cart-badge">0</span>
+                           <a class="icon-link position-relative" href="<%= ResolveUrl("~/Checkout.aspx") %>" title="Giỏ hàng / Thanh toán">
+                               <i class="bi bi-bag"></i>
+                                <span class="cart-badge"><%= CartCount %></span>
                             </a>
                             <asp:Literal ID="litAccount" runat="server"></asp:Literal>
                         </div>

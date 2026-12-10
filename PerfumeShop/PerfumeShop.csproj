@@ -83,6 +83,7 @@
     <Content Include="Admin\Products.aspx" />
     <Content Include="Admin\ScentGroups.aspx" />
     <Content Include="Admin\Users.aspx" />
+    <Content Include="Checkout.aspx" />
     <Content Include="Content\auth.css" />
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
@@ -100,11 +101,14 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+    <Content Include="Content\product-detail.css" />
     <Content Include="Content\site.css" />
     <Content Include="Default.aspx" />
     <Content Include="Global.asax" />
     <Content Include="Login.aspx" />
     <Content Include="Logout.aspx" />
+    <Content Include="MyAccount.aspx" />
+    <Content Include="OrderSuccess.aspx" />
     <Content Include="PerfumeShopModel.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>PerfumeShopModel.edmx</DependentUpon>
@@ -115,6 +119,7 @@
       <DependentUpon>PerfumeShopModel.edmx</DependentUpon>
       <LastGenOutput>PerfumeShopModel.cs</LastGenOutput>
     </Content>
+    <Content Include="ProductDetail.aspx" />
     <Content Include="Products.aspx" />
     <Content Include="Register.aspx" />
     <Content Include="Scripts\bootstrap.bundle.js" />
@@ -185,6 +190,16 @@
     <Compile Include="Brand.cs">
       <DependentUpon>PerfumeShopModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="CartItem.cs">
+      <DependentUpon>PerfumeShopModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Checkout.aspx.cs">
+      <DependentUpon>Checkout.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Checkout.aspx.designer.cs">
+      <DependentUpon>Checkout.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Concentration.cs">
       <DependentUpon>PerfumeShopModel.tt</DependentUpon>
     </Compile>
@@ -203,6 +218,7 @@
     </Compile>
     <Compile Include="Helpers\AuthHelper.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
+    <Compile Include="Helpers\ShopHelper.cs" />
     <Compile Include="Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -217,11 +233,25 @@
     <Compile Include="Logout.aspx.designer.cs">
       <DependentUpon>Logout.aspx</DependentUpon>
     </Compile>
+    <Compile Include="MyAccount.aspx.cs">
+      <DependentUpon>MyAccount.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MyAccount.aspx.designer.cs">
+      <DependentUpon>MyAccount.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Order.cs">
       <DependentUpon>PerfumeShopModel.tt</DependentUpon>
     </Compile>
     <Compile Include="OrderDetail.cs">
       <DependentUpon>PerfumeShopModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="OrderSuccess.aspx.cs">
+      <DependentUpon>OrderSuccess.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="OrderSuccess.aspx.designer.cs">
+      <DependentUpon>OrderSuccess.aspx</DependentUpon>
     </Compile>
     <Compile Include="PerfumeShopModel.Context.cs">
       <AutoGen>True</AutoGen>
@@ -240,6 +270,13 @@
     </Compile>
     <Compile Include="Product.cs">
       <DependentUpon>PerfumeShopModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="ProductDetail.aspx.cs">
+      <DependentUpon>ProductDetail.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ProductDetail.aspx.designer.cs">
+      <DependentUpon>ProductDetail.aspx</DependentUpon>
     </Compile>
     <Compile Include="Products.aspx.cs">
       <DependentUpon>Products.aspx</DependentUpon>

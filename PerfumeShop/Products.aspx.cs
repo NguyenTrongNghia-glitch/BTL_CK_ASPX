@@ -27,6 +27,7 @@ namespace PerfumeShop
             public string ImgHtml { get; set; }
             public string Volumes { get; set; }
             public string PriceText { get; set; }
+            public string Url { get; set; }
         }
 
         // Bộ lọc hiện tại
@@ -123,7 +124,8 @@ namespace PerfumeShop
                     Gender = r.Gender,
                     ImgHtml = ImgHtml(r.ImageUrl, r.Name),
                     Volumes = VolumesHtml(vols.Where(v => v.ProductId == r.ProductId).Select(v => v.VolumeMl)),
-                    PriceText = PriceText(r.MinPrice, r.MaxPrice)
+                    PriceText = PriceText(r.MinPrice, r.MaxPrice),
+                    Url = ResolveUrl("~/ProductDetail.aspx?id=" + r.ProductId)
                 }).ToList();
 
                 rptProducts.DataSource = cards;
@@ -315,4 +317,5 @@ namespace PerfumeShop
             return " &middot; " + string.Join(" / ", list.Select(v => v + "ml"));
         }
     }
+
 }
