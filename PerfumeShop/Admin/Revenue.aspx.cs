@@ -10,16 +10,26 @@ namespace PerfumeShop.Admin
     /// <summary>
     /// Admin/Revenue.aspx: báo cáo doanh thu theo ngày hoặc theo tháng trong một khoảng thời gian,
     /// có biểu đồ, bảng chi tiết và nút xuất PDF / Excel (Admin/RevenueExport.ashx).
-    /// Doanh thu chỉ tính các đơn "Đã xác nhận".
+    /// Hiển thị 2 loại: Tổng doanh thu (chờ xác nhận + đã xác nhận) và Doanh thu đã thanh toán (chỉ đã xác nhận).
+    /// Số liệu lấy từ RevenueHelper, giống hệt Dashboard.
     /// </summary>
     public partial class Revenue : System.Web.UI.Page
     {
         // Dữ liệu cho Chart.js (JSON)
         protected string ChartLabels = "[]";
-        protected string ChartValues = "[]";
+        protected string ChartValues = "[]";      // đã thanh toán
+        protected string ChartAllValues = "[]";   // tổng (gồm chưa thanh toán)
 
         private const string DateFmt = "yyyy-MM-dd";
         private static readonly CultureInfo Vi = new CultureInfo("vi-VN");
+
+        private const int PageSize = 10;   // số dòng mỗi trang của bảng chi tiết
+
+        private int CurrentPage
+        {
+            get { return ViewState["pg"] == null ? 0 : (int)ViewState["pg"]; }
+            set { ViewState["pg"] = value; }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -35,6 +45,19 @@ namespace PerfumeShop.Admin
 
         protected void btnView_Click(object sender, EventArgs e)
         {
+            CurrentPage = 0;   // đổi bộ lọc thì về trang 1
+            Render();
+        }
+
+        protected void btnPrev_Click(object sender, EventArgs e)
+        {
+            CurrentPage--;
+            Render();
+        }
+
+        protected void btnNext_Click(object sender, EventArgs e)
+        {
+            CurrentPage++;
             Render();
         }
 
@@ -60,34 +83,54 @@ namespace PerfumeShop.Admin
             pnlResult.Visible = true;
             litMsg.Text = "";
 
-            litRevenue.Text = Vnd(rep.TotalRevenue);
+            litRevenue.Text = Vnd(rep.TotalRevenue);        // đã thanh toán
+            litAllRevenue.Text = Vnd(rep.AllRevenue);       // tổng
             litOrders.Text = rep.TotalOrders.ToString("N0", Vi);
             litItems.Text = rep.TotalItems.ToString("N0", Vi);
             litAvg.Text = Vnd(rep.AvgOrder);
 
-            // Các đơn chưa được tính vào doanh thu (chỉ để Admin biết)
+            // Giải thích chênh lệch giữa 2 loại doanh thu và các đơn không tính (chỉ để Admin biết)
             string other = "";
             if (rep.PendingOrders > 0)
-                other += " Chưa tính: <strong>" + rep.PendingOrders.ToString("N0", Vi) + "</strong> đơn chờ xác nhận (" + Vnd(rep.PendingAmount) + ").";
+                other += " Chưa thanh toán: <strong>" + rep.PendingOrders.ToString("N0", Vi) + "</strong> đơn chờ xác nhận (" + Vnd(rep.PendingAmount) + ").";
+            string skipped = "";
+            if (rep.CancelRequestOrders > 0)
+                skipped += rep.CancelRequestOrders.ToString("N0", Vi) + " đơn yêu cầu hủy";
             if (rep.CancelledOrders > 0)
-                other += " <strong>" + rep.CancelledOrders.ToString("N0", Vi) + "</strong> đơn đã hủy.";
+                skipped += (skipped.Length > 0 ? ", " : "") + rep.CancelledOrders.ToString("N0", Vi) + " đơn đã hủy";
+            if (skipped.Length > 0)
+                other += " Không tính: <strong>" + skipped + "</strong>.";
             litOther.Text = other;
 
             // Biểu đồ: đủ mọi ngày/tháng trong khoảng (kỳ không có đơn là cột 0)
             var js = new JavaScriptSerializer();
             ChartLabels = js.Serialize(rep.Rows.Select(r => byMonth ? r.Start.ToString("MM/yyyy") : r.Start.ToString("dd/MM")).ToList());
             ChartValues = js.Serialize(rep.Rows.Select(r => r.Revenue).ToList());
+            ChartAllValues = js.Serialize(rep.Rows.Select(r => r.AllRevenue).ToList());
             litChartTitle.Text = "Doanh thu " + (byMonth ? "theo tháng" : "theo ngày") + " (" + rep.PeriodText + ")";
 
             // Bảng: chỉ các kỳ có đơn
             var rows = rep.RowsWithOrders;
             litColName.Text = byMonth ? "Tháng" : "Ngày";
-            rptRows.DataSource = rows;
+
+            int pageCount = Math.Max(1, (int)Math.Ceiling(rows.Count / (double)PageSize));
+            if (CurrentPage >= pageCount) CurrentPage = pageCount - 1;
+            if (CurrentPage < 0) CurrentPage = 0;
+
+            rptRows.DataSource = rows.Skip(CurrentPage * PageSize).Take(PageSize).ToList();
             rptRows.DataBind();
             lblEmpty.Visible = rows.Count == 0;
+
+            pnlPager.Visible = pageCount > 1;
+            litPageInfo.Text = "Trang " + (CurrentPage + 1) + " / " + pageCount + " (" + rows.Count + " dòng)";
+            btnPrev.Enabled = CurrentPage > 0;
+            btnNext.Enabled = CurrentPage < pageCount - 1;
+            btnPrev.CssClass = "btn btn-sm btn-outline-secondary" + (btnPrev.Enabled ? "" : " disabled");
+            btnNext.CssClass = "btn btn-sm btn-outline-secondary" + (btnNext.Enabled ? "" : " disabled");
             litFootOrders.Text = rep.TotalOrders.ToString("N0", Vi);
             litFootItems.Text = rep.TotalItems.ToString("N0", Vi);
             litFootRevenue.Text = Vnd(rep.TotalRevenue);
+            litFootAllRevenue.Text = Vnd(rep.AllRevenue);
 
             // Nút xuất file: dùng đúng bộ lọc đang hiển thị
             string qs = "from=" + from.ToString(DateFmt) + "&to=" + to.ToString(DateFmt) + "&group=" + (byMonth ? "month" : "day");

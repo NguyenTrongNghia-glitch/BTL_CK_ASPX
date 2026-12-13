@@ -8,12 +8,12 @@
     <h4 class="mb-4">Tổng quan</h4>
 
     <!-- ===== THẺ THỐNG KÊ ===== -->
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-sm-6 col-xl-3">
+    <div class="row g-3 mb-2">
+        <div class="col-12 col-sm-6 col-xl">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-muted small">Tổng doanh thu</div>
+                        <div class="text-muted small">Tổng doanh thu <span class="text-nowrap">(gồm chưa thanh toán)</span></div>
                         <div class="fs-4 fw-bold"><asp:Literal ID="litRevenue" runat="server"></asp:Literal></div>
                     </div>
                     <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width:52px;height:52px;">
@@ -23,7 +23,21 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small">Doanh thu đã thanh toán</div>
+                        <div class="fs-4 fw-bold"><asp:Literal ID="litPaidRevenue" runat="server"></asp:Literal></div>
+                    </div>
+                    <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width:52px;height:52px;">
+                        <i class="bi bi-wallet2 fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
@@ -37,7 +51,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
@@ -51,7 +65,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-sm-6 col-xl">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
@@ -66,13 +80,20 @@
         </div>
     </div>
 
+    <div class="text-muted small mb-4">
+        <strong>Tổng doanh thu</strong> = đơn chờ xác nhận + đã xác nhận; <strong>doanh thu đã thanh toán</strong> chỉ tính đơn đã xác nhận.
+        Đơn yêu cầu hủy và đã hủy không được tính. Số liệu khớp với mục <a href="Revenue.aspx">Doanh thu</a>.
+    </div>
+
     <!-- ===== BIỂU ĐỒ DOANH THU ===== -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white border-0 pt-3">
             <h6 class="mb-0">Doanh thu 6 tháng gần nhất</h6>
         </div>
         <div class="card-body">
-            <canvas id="revenueChart" height="90"></canvas>
+            <div style="position:relative; width:100%; height:420px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
         </div>
     </div>
 
@@ -158,14 +179,24 @@
             data: {
                 labels: <%= ChartLabels %>,
                 datasets: [{
-                    label: 'Doanh thu (₫)',
-                    data: <%= ChartValues %>,
-                    backgroundColor: 'rgba(13, 110, 253, 0.75)',
+                    label: 'Tổng doanh thu (gồm chưa thanh toán)',
+                    data: <%= ChartAllValues %>,
+                    backgroundColor: 'rgba(13, 110, 253, 0.35)',
                     borderRadius: 6
-                }]
+                }, {
+                    label: 'Doanh thu đã thanh toán',
+                    data: <%= ChartPaidValues %>,
+                        backgroundColor: 'rgba(25, 135, 84, 0.80)',
+                        borderRadius: 6
+                    }]
             },
             options: {
-                plugins: { legend: { display: false } },
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true },
+                    tooltip: { callbacks: { label: function (c) { return ' ' + c.dataset.label + ': ' + c.parsed.y.toLocaleString('vi-VN') + ' ₫'; } } }
+                },
                 scales: {
                     y: {
                         beginAtZero: true,

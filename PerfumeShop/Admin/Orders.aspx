@@ -58,6 +58,27 @@
                             <asp:Button ID="btnReset" runat="server" Text="Đặt lại" CssClass="btn btn-outline-secondary flex-fill" OnClick="btnReset_Click" />
                         </div>
                     </div>
+
+                    <div class="row g-2 mt-1 align-items-end">
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small text-muted mb-1" for="<%= txtFrom.ClientID %>">Từ ngày</label>
+                            <asp:TextBox ID="txtFrom" runat="server" CssClass="form-control" TextMode="Date"></asp:TextBox>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small text-muted mb-1" for="<%= txtTo.ClientID %>">Đến ngày</label>
+                            <asp:TextBox ID="txtTo" runat="server" CssClass="form-control" TextMode="Date"></asp:TextBox>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <span class="small text-muted align-self-center">Chọn nhanh:</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="today">Hôm nay</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="d7">7 ngày qua</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="d30">30 ngày qua</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="thisMonth">Tháng này</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="lastMonth">Tháng trước</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="thisYear">Năm nay</button>
+                    </div>
                 </asp:Panel>
             </div>
         </div>
@@ -223,5 +244,44 @@
             </div>
         </div>
     </asp:Panel>
+
+    <script>
+        (function () {
+            // ----- Nút chọn nhanh khoảng thời gian (giống trang Doanh thu) -----
+            var fromEl = document.getElementById('<%= txtFrom.ClientID %>');
+            var toEl = document.getElementById('<%= txtTo.ClientID %>');
+            var filterBtn = document.getElementById('<%= btnFilter.ClientID %>');
+            if (!fromEl || !toEl || !filterBtn) return;   // đang xem chi tiết đơn thì không có bộ lọc
+
+            function two(n) { return (n < 10 ? '0' : '') + n; }
+            function fmt(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+            function apply(from, to) {
+                fromEl.value = fmt(from);
+                toEl.value = fmt(to);
+                filterBtn.click();
+            }
+
+            var now = new Date();
+            var y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+            var today = new Date(y, m, d);
+
+            var presets = {
+                today: function () { apply(today, today); },
+                d7: function () { apply(new Date(y, m, d - 6), today); },
+                d30: function () { apply(new Date(y, m, d - 29), today); },
+                thisMonth: function () { apply(new Date(y, m, 1), today); },
+                lastMonth: function () { apply(new Date(y, m - 1, 1), new Date(y, m, 0)); },
+                thisYear: function () { apply(new Date(y, 0, 1), today); }
+            };
+
+            var buttons = document.querySelectorAll('[data-preset]');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].addEventListener('click', function () {
+                    var fn = presets[this.getAttribute('data-preset')];
+                    if (fn) fn();
+                });
+            }
+        })();
+    </script>
 
 </asp:Content>

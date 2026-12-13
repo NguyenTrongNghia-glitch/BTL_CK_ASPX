@@ -18,7 +18,8 @@ namespace PerfumeShop.Helpers
         public string Label { get; set; }
         public int Orders { get; set; }
         public int Items { get; set; }
-        public decimal Revenue { get; set; }
+        public decimal Revenue { get; set; }      // doanh thu ĐÃ THANH TOÁN (chỉ đơn "Đã xác nhận")
+        public decimal AllRevenue { get; set; }   // TỔNG doanh thu (đơn "Chờ xác nhận" + "Đã xác nhận")
     }
 
     public sealed class RevenueReport
@@ -27,34 +28,76 @@ namespace PerfumeShop.Helpers
         public DateTime To { get; set; }
         public bool ByMonth { get; set; }
         public List<RevenueRow> Rows { get; set; }          // đủ mọi ngày/tháng trong khoảng (kể cả kỳ không có đơn)
-        public decimal TotalRevenue { get; set; }
+        public decimal TotalRevenue { get; set; }           // đã thanh toán
+        public decimal AllRevenue { get; set; }             // tổng (gồm chưa thanh toán)
         public int TotalOrders { get; set; }
         public int TotalItems { get; set; }
         public decimal AvgOrder { get; set; }
-        public int PendingOrders { get; set; }               // chưa tính vào doanh thu
+        public int PendingOrders { get; set; }               // chưa thanh toán: có trong Tổng doanh thu, chưa có trong Đã thanh toán
         public decimal PendingAmount { get; set; }
-        public int CancelledOrders { get; set; }
+        public int CancelRequestOrders { get; set; }         // yêu cầu hủy: không tính
+        public int CancelledOrders { get; set; }             // đã hủy: không tính
 
         public string GroupText { get { return ByMonth ? "Theo tháng" : "Theo ngày"; } }
         public string PeriodText { get { return From.ToString("dd/MM/yyyy") + " - " + To.ToString("dd/MM/yyyy"); } }
 
         /// <summary>Chỉ các kỳ có đơn hàng (dùng cho bảng trên màn hình và file xuất).</summary>
-        public List<RevenueRow> RowsWithOrders { get { return Rows.Where(r => r.Orders > 0).ToList(); } }
+        public List<RevenueRow> RowsWithOrders { get { return Rows.Where(r => r.Orders > 0 || r.AllRevenue > 0).ToList(); } }
+    }
+
+    /// <summary>Hai con số cộng dồn toàn thời gian, dùng cho các thẻ trên Dashboard.</summary>
+    public sealed class RevenueTotals
+    {
+        public decimal AllRevenue { get; set; }
+        public decimal PaidRevenue { get; set; }
     }
 
     /// <summary>
     /// Báo cáo doanh thu theo ngày / tháng trong một khoảng thời gian + xuất PDF / Excel.
-    /// QUY ƯỚC: doanh thu chỉ tính các đơn "Đã xác nhận", theo ngày đặt hàng (OrderDate).
+    /// QUY ƯỚC (Dashboard và trang Doanh thu đều dùng chung class này):
+    ///   - Tổng doanh thu        = đơn "Chờ xác nhận" + "Đã xác nhận"  (gồm chưa thanh toán và đã thanh toán)
+    ///   - Doanh thu đã thanh toán = chỉ đơn "Đã xác nhận"
+    ///   - Đơn "Yêu cầu hủy" và "Đã hủy" không tính vào cả hai.
+    /// Tính theo ngày đặt hàng (OrderDate).
     /// </summary>
     public static class RevenueHelper
     {
         // Phải trùng với chữ trong Admin/Orders.aspx.cs
         public const string ST_CONFIRMED = "Đã xác nhận";
         public const string ST_PENDING = "Chờ xác nhận";
+        public const string ST_CANCEL_REQ = "Yêu cầu hủy";
         public const string ST_CANCELLED = "Đã hủy";
 
         public const int MaxDaysByDay = 366;
         public const int MaxYears = 5;
+
+        /// <summary>Đơn đã thanh toán (tính vào "Doanh thu đã thanh toán").</summary>
+        public static bool IsPaid(string status)
+        {
+            return status == ST_CONFIRMED;
+        }
+
+        /// <summary>Đơn được tính vào "Tổng doanh thu" (chưa thanh toán + đã thanh toán).</summary>
+        public static bool IsCounted(string status)
+        {
+            return status == ST_CONFIRMED || status == ST_PENDING;
+        }
+
+        /// <summary>Tổng doanh thu và doanh thu đã thanh toán của toàn bộ đơn (cho thẻ Dashboard).</summary>
+        public static RevenueTotals GetTotals()
+        {
+            using (var db = new PerfumeShopDBEntities())
+            {
+                var t = new RevenueTotals();
+                t.PaidRevenue = db.Orders
+                    .Where(o => o.Status == ST_CONFIRMED)
+                    .Sum(o => (decimal?)o.TotalAmount) ?? 0;
+                t.AllRevenue = db.Orders
+                    .Where(o => o.Status == ST_CONFIRMED || o.Status == ST_PENDING)
+                    .Sum(o => (decimal?)o.TotalAmount) ?? 0;
+                return t;
+            }
+        }
 
         /// <summary>Trả về null nếu hợp lệ, ngược lại trả về nội dung lỗi.</summary>
         public static string Validate(DateTime from, DateTime to, bool byMonth)
@@ -101,18 +144,27 @@ namespace PerfumeShop.Helpers
                 {
                     string st = (o.Status ?? "").Trim();
 
-                    if (st == ST_CONFIRMED)
+                    if (IsCounted(st))
                     {
                         DateTime k = key(o.OrderDate);
                         var row = map[k];
-                        row.Orders++;
-                        row.Revenue += o.TotalAmount;
-                        orderKey[o.OrderId] = k;
+                        row.AllRevenue += o.TotalAmount;
+
+                        if (IsPaid(st))
+                        {
+                            row.Orders++;
+                            row.Revenue += o.TotalAmount;
+                            orderKey[o.OrderId] = k;
+                        }
+                        else
+                        {
+                            rep.PendingOrders++;
+                            rep.PendingAmount += o.TotalAmount;
+                        }
                     }
-                    else if (st == ST_PENDING)
+                    else if (st == ST_CANCEL_REQ)
                     {
-                        rep.PendingOrders++;
-                        rep.PendingAmount += o.TotalAmount;
+                        rep.CancelRequestOrders++;
                     }
                     else if (st == ST_CANCELLED)
                     {
@@ -134,6 +186,7 @@ namespace PerfumeShop.Helpers
             }
 
             rep.TotalRevenue = rep.Rows.Sum(r => r.Revenue);
+            rep.AllRevenue = rep.Rows.Sum(r => r.AllRevenue);
             rep.TotalOrders = rep.Rows.Sum(r => r.Orders);
             rep.TotalItems = rep.Rows.Sum(r => r.Items);
             rep.AvgOrder = rep.TotalOrders > 0 ? rep.TotalRevenue / rep.TotalOrders : 0;
@@ -174,8 +227,8 @@ namespace PerfumeShop.Helpers
             var linePen = new XPen(XColor.FromArgb(207, 200, 187), 0.75);
             var inkPen = new XPen(XColor.FromArgb(31, 36, 48), 1.2);
 
-            // Cột bảng: Kỳ, Số đơn, SP bán ra, Doanh thu (tổng 515)
-            double[] cw = { 175, 90, 110, 140 };
+            // Cột bảng: Kỳ, Đơn đã TT, SP bán ra, Tổng doanh thu, Đã thanh toán (tổng 515)
+            double[] cw = { 105, 75, 85, 125, 125 };
             double[] cx = new double[cw.Length];
             double acc = M;
             for (int i = 0; i < cw.Length; i++) { cx[i] = acc; acc += cw[i]; }
@@ -196,8 +249,8 @@ namespace PerfumeShop.Helpers
             Action tableHeader = () =>
             {
                 g.DrawRectangle(ink, new XRect(M, y, CW, 22));
-                string[] heads = { r.ByMonth ? "Tháng" : "Ngày", "Số đơn", "Sản phẩm bán ra", "Doanh thu" };
-                XStringFormat[] fm = { XStringFormats.TopLeft, XStringFormats.TopRight, XStringFormats.TopRight, XStringFormats.TopRight };
+                string[] heads = { r.ByMonth ? "Tháng" : "Ngày", "Đơn đã TT", "SP bán ra", "Tổng doanh thu", "Đã thanh toán" };
+                XStringFormat[] fm = { XStringFormats.TopLeft, XStringFormats.TopRight, XStringFormats.TopRight, XStringFormats.TopRight, XStringFormats.TopRight };
                 for (int i = 0; i < heads.Length; i++)
                     g.DrawString(heads[i], fHead, white, new XRect(cx[i] + 6, y + 5, cw[i] - 12, 14), fm[i]);
                 y += 22;
@@ -222,20 +275,20 @@ namespace PerfumeShop.Helpers
                 g.DrawString(label, fSmall, gray, new XPoint(bx + 10, by + 7), XStringFormats.TopLeft);
                 g.DrawString(value, fBig, ink, new XPoint(bx + 10, by + 20), XStringFormats.TopLeft);
             };
-            box(M, y, "Tổng doanh thu", ShopHelper.Money(r.TotalRevenue));
-            box(M + CW / 2 + 6, y, "Số đơn hàng", r.TotalOrders.ToString("N0", ShopHelper.Vi));
-            box(M, y + 48, "Sản phẩm bán ra", r.TotalItems.ToString("N0", ShopHelper.Vi));
-            box(M + CW / 2 + 6, y + 48, "Giá trị trung bình mỗi đơn", ShopHelper.Money(r.AvgOrder));
+            box(M, y, "Tổng doanh thu (gồm chưa thanh toán)", ShopHelper.Money(r.AllRevenue));
+            box(M + CW / 2 + 6, y, "Doanh thu đã thanh toán", ShopHelper.Money(r.TotalRevenue));
+            box(M, y + 48, "Số đơn đã thanh toán", r.TotalOrders.ToString("N0", ShopHelper.Vi));
+            box(M + CW / 2 + 6, y + 48, "Giá trị trung bình mỗi đơn đã thanh toán", ShopHelper.Money(r.AvgOrder));
             y += 100;
 
-            g.DrawString("Doanh thu chỉ tính các đơn đã xác nhận, theo ngày đặt hàng.", fSmall, gray, new XPoint(M, y), XStringFormats.TopLeft);
+            g.DrawString("Tổng = đơn chờ xác nhận + đã xác nhận. Đã thanh toán = chỉ đơn đã xác nhận. Tính theo ngày đặt hàng.", fSmall, gray, new XPoint(M, y), XStringFormats.TopLeft);
             y += 22;
 
             // ----- Bảng chi tiết -----
             var rows = r.RowsWithOrders;
             if (rows.Count == 0)
             {
-                g.DrawString("Không có đơn hàng đã xác nhận trong khoảng thời gian này.", fText, ink, new XPoint(M, y), XStringFormats.TopLeft);
+                g.DrawString("Không có đơn hàng nào được tính doanh thu trong khoảng thời gian này.", fText, ink, new XPoint(M, y), XStringFormats.TopLeft);
             }
             else
             {
@@ -251,7 +304,8 @@ namespace PerfumeShop.Helpers
                     g.DrawString(row.Label, fText, ink, new XRect(cx[0] + 6, y + 5, cw[0] - 12, 14), XStringFormats.TopLeft);
                     g.DrawString(row.Orders.ToString("N0", ShopHelper.Vi), fText, ink, new XRect(cx[1] + 6, y + 5, cw[1] - 12, 14), XStringFormats.TopRight);
                     g.DrawString(row.Items.ToString("N0", ShopHelper.Vi), fText, ink, new XRect(cx[2] + 6, y + 5, cw[2] - 12, 14), XStringFormats.TopRight);
-                    g.DrawString(ShopHelper.Money(row.Revenue), fBold, ink, new XRect(cx[3] + 6, y + 5, cw[3] - 12, 14), XStringFormats.TopRight);
+                    g.DrawString(ShopHelper.Money(row.AllRevenue), fText, ink, new XRect(cx[3] + 6, y + 5, cw[3] - 12, 14), XStringFormats.TopRight);
+                    g.DrawString(ShopHelper.Money(row.Revenue), fBold, ink, new XRect(cx[4] + 6, y + 5, cw[4] - 12, 14), XStringFormats.TopRight);
                     y += 22;
                     g.DrawLine(linePen, M, y, M + CW, y);
                 }
@@ -262,7 +316,8 @@ namespace PerfumeShop.Helpers
                 g.DrawString("TỔNG CỘNG", fBold, ink, new XRect(cx[0] + 6, y + 6, cw[0] - 12, 14), XStringFormats.TopLeft);
                 g.DrawString(r.TotalOrders.ToString("N0", ShopHelper.Vi), fBold, ink, new XRect(cx[1] + 6, y + 6, cw[1] - 12, 14), XStringFormats.TopRight);
                 g.DrawString(r.TotalItems.ToString("N0", ShopHelper.Vi), fBold, ink, new XRect(cx[2] + 6, y + 6, cw[2] - 12, 14), XStringFormats.TopRight);
-                g.DrawString(ShopHelper.Money(r.TotalRevenue), fBold, gold, new XRect(cx[3] + 6, y + 6, cw[3] - 12, 14), XStringFormats.TopRight);
+                g.DrawString(ShopHelper.Money(r.AllRevenue), fBold, ink, new XRect(cx[3] + 6, y + 6, cw[3] - 12, 14), XStringFormats.TopRight);
+                g.DrawString(ShopHelper.Money(r.TotalRevenue), fBold, gold, new XRect(cx[4] + 6, y + 6, cw[4] - 12, 14), XStringFormats.TopRight);
                 y += 24;
             }
 
@@ -291,7 +346,7 @@ namespace PerfumeShop.Helpers
                 ws.Cells.Style.Font.Name = "Arial";
                 ws.Cells.Style.Font.Size = 10;
 
-                double[] widths = { 20, 14, 18, 22 };
+                double[] widths = { 18, 14, 16, 24, 24 };
                 for (int i = 0; i < widths.Length; i++) ws.Column(i + 1).Width = widths[i];
 
                 int row = 1;
@@ -304,20 +359,20 @@ namespace PerfumeShop.Helpers
                 ws.Cells[row++, 1].Value = InvoiceHelper.ShopAddress;
                 row++;
 
-                ws.Cells[row, 1, row, 4].Merge = true;
+                ws.Cells[row, 1, row, 5].Merge = true;
                 ws.Cells[row, 1].Value = "BÁO CÁO DOANH THU";
                 ws.Cells[row, 1].Style.Font.Size = 16;
                 ws.Cells[row, 1].Style.Font.Bold = true;
                 ws.Cells[row, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 row++;
 
-                ws.Cells[row, 1, row, 4].Merge = true;
+                ws.Cells[row, 1, row, 5].Merge = true;
                 ws.Cells[row, 1].Value = "Kỳ báo cáo: " + r.PeriodText + "  (" + r.GroupText.ToLowerInvariant() + ")";
                 ws.Cells[row, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
                 row++;
 
-                ws.Cells[row, 1, row, 4].Merge = true;
-                ws.Cells[row, 1].Value = "Ngày xuất: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "  |  Doanh thu chỉ tính các đơn đã xác nhận";
+                ws.Cells[row, 1, row, 5].Merge = true;
+                ws.Cells[row, 1].Value = "Ngày xuất: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "  |  Tổng = chờ xác nhận + đã xác nhận; Đã thanh toán = chỉ đã xác nhận";
                 ws.Cells[row, 1].Style.Font.Italic = true;
                 ws.Cells[row, 1].Style.Font.Color.SetColor(Color.Gray);
                 ws.Cells[row, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
@@ -335,17 +390,18 @@ namespace PerfumeShop.Helpers
                     ws.Cells[row, 3].Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
                     row++;
                 };
-                sum("Tổng doanh thu", (double)r.TotalRevenue, moneyFmt);
-                sum("Số đơn hàng", r.TotalOrders, "#,##0");
-                sum("Sản phẩm bán ra", r.TotalItems, "#,##0");
-                sum("Giá trị trung bình mỗi đơn", (double)r.AvgOrder, moneyFmt);
+                sum("Tổng doanh thu (gồm chưa thanh toán)", (double)r.AllRevenue, moneyFmt);
+                sum("Doanh thu đã thanh toán", (double)r.TotalRevenue, moneyFmt);
+                sum("Số đơn đã thanh toán", r.TotalOrders, "#,##0");
+                sum("Sản phẩm bán ra (đơn đã thanh toán)", r.TotalItems, "#,##0");
+                sum("Giá trị trung bình mỗi đơn đã thanh toán", (double)r.AvgOrder, moneyFmt);
                 row++;
 
                 // ----- Bảng chi tiết -----
-                string[] heads = { r.ByMonth ? "Tháng" : "Ngày", "Số đơn", "Sản phẩm bán ra", "Doanh thu" };
+                string[] heads = { r.ByMonth ? "Tháng" : "Ngày", "Đơn đã thanh toán", "SP bán ra", "Tổng doanh thu", "Doanh thu đã thanh toán" };
                 int headRow = row;
                 for (int i = 0; i < heads.Length; i++) ws.Cells[row, i + 1].Value = heads[i];
-                var hr = ws.Cells[row, 1, row, 4];
+                var hr = ws.Cells[row, 1, row, 5];
                 hr.Style.Font.Bold = true;
                 hr.Style.Font.Color.SetColor(Color.White);
                 hr.Style.Fill.PatternType = ExcelFillStyle.Solid;
@@ -361,8 +417,10 @@ namespace PerfumeShop.Helpers
                     ws.Cells[row, 2].Style.Numberformat.Format = "#,##0";
                     ws.Cells[row, 3].Value = d.Items;
                     ws.Cells[row, 3].Style.Numberformat.Format = "#,##0";
-                    ws.Cells[row, 4].Value = (double)d.Revenue;
+                    ws.Cells[row, 4].Value = (double)d.AllRevenue;
                     ws.Cells[row, 4].Style.Numberformat.Format = moneyFmt;
+                    ws.Cells[row, 5].Value = (double)d.Revenue;
+                    ws.Cells[row, 5].Style.Numberformat.Format = moneyFmt;
                     row++;
                 }
 
@@ -372,15 +430,17 @@ namespace PerfumeShop.Helpers
                 ws.Cells[row, 2].Style.Numberformat.Format = "#,##0";
                 ws.Cells[row, 3].Value = r.TotalItems;
                 ws.Cells[row, 3].Style.Numberformat.Format = "#,##0";
-                ws.Cells[row, 4].Value = (double)r.TotalRevenue;
+                ws.Cells[row, 4].Value = (double)r.AllRevenue;
                 ws.Cells[row, 4].Style.Numberformat.Format = moneyFmt;
-                var tr = ws.Cells[row, 1, row, 4];
+                ws.Cells[row, 5].Value = (double)r.TotalRevenue;
+                ws.Cells[row, 5].Style.Numberformat.Format = moneyFmt;
+                var tr = ws.Cells[row, 1, row, 5];
                 tr.Style.Font.Bold = true;
                 tr.Style.Fill.PatternType = ExcelFillStyle.Solid;
                 tr.Style.Fill.BackgroundColor.SetColor(Color.FromArgb(246, 241, 234));
-                ws.Cells[row, 4].Style.Font.Color.SetColor(gold);
+                ws.Cells[row, 5].Style.Font.Color.SetColor(gold);
 
-                var table = ws.Cells[headRow, 1, row, 4];
+                var table = ws.Cells[headRow, 1, row, 5];
                 table.Style.Border.Top.Style = ExcelBorderStyle.Thin;
                 table.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
                 table.Style.Border.Left.Style = ExcelBorderStyle.Thin;

@@ -31,6 +31,10 @@ namespace PerfumeShop.Admin
                     })
                     .ToList();
 
+                // Xóa dòng cuối của trang cuối thì lùi về trang trước, tránh hiện trang trống
+                int maxPage = Math.Max(0, (data.Count - 1) / gvConcs.PageSize);
+                if (gvConcs.PageIndex > maxPage) gvConcs.PageIndex = maxPage;
+
                 gvConcs.DataSource = data;
                 gvConcs.DataBind();
             }
@@ -82,6 +86,12 @@ namespace PerfumeShop.Admin
 
             Msg(true, id == 0 ? "Đã thêm nồng độ." : "Đã cập nhật nồng độ.");
             ResetForm();
+            BindGrid();
+        }
+
+        protected void gvConcs_PageIndexChanging(object sender, GridViewPageEventArgs e)
+        {
+            gvConcs.PageIndex = e.NewPageIndex;
             BindGrid();
         }
 

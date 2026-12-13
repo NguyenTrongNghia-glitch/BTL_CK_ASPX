@@ -1,6 +1,15 @@
 <%@ Page Title="Nồng độ - PerfumeShop Admin" Language="C#" MasterPageFile="~/Admin/Admin.Master" AutoEventWireup="true" CodeBehind="Concentrations.aspx.cs" Inherits="PerfumeShop.Admin.Concentrations" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
+    <style>
+        .gv-pager table { margin: .75rem auto; }
+        .gv-pager td a, .gv-pager td span {
+            display: inline-block; padding: .3rem .65rem; margin: 0 2px;
+            border: 1px solid #dee2e6; border-radius: .375rem;
+            text-decoration: none; color: #0d6efd; background: #fff;
+        }
+        .gv-pager td span { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+    </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
@@ -39,9 +48,12 @@
                 <div class="table-responsive">
                     <asp:GridView ID="gvConcs" runat="server" AutoGenerateColumns="false" DataKeyNames="ConcentrationId"
                         CssClass="table table-hover align-middle mb-0" GridLines="None"
+                        AllowPaging="true" PageSize="5"
+                        OnPageIndexChanging="gvConcs_PageIndexChanging"
                         OnRowCommand="gvConcs_RowCommand"
                         EmptyDataText="Chưa có nồng độ nào.">
                         <HeaderStyle CssClass="table-light" />
+                        <PagerStyle CssClass="gv-pager" HorizontalAlign="Center" />
                         <EmptyDataRowStyle CssClass="text-center text-muted" />
                         <Columns>
                             <asp:TemplateField HeaderText="#">

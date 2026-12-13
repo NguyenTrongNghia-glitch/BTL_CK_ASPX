@@ -41,6 +41,10 @@ namespace PerfumeShop.Admin
                     })
                     .ToList();
 
+                // Xóa dòng cuối của trang cuối thì lùi về trang trước, tránh hiện trang trống
+                int maxPage = Math.Max(0, (data.Count - 1) / gvBrands.PageSize);
+                if (gvBrands.PageIndex > maxPage) gvBrands.PageIndex = maxPage;
+
                 gvBrands.DataSource = data;
                 gvBrands.DataBind();
             }
@@ -109,6 +113,12 @@ namespace PerfumeShop.Admin
 
             Msg(true, id == 0 ? "Đã thêm thương hiệu." : "Đã cập nhật thương hiệu.");
             ResetForm();
+            BindGrid();
+        }
+
+        protected void gvBrands_PageIndexChanging(object sender, GridViewPageEventArgs e)
+        {
+            gvBrands.PageIndex = e.NewPageIndex;
             BindGrid();
         }
 

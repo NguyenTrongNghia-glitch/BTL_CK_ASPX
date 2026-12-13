@@ -15,6 +15,12 @@ namespace PerfumeShop.Admin
         private const string ST_CANCELLED = "Đã hủy";
 
         private static readonly CultureInfo Vi = new CultureInfo("vi-VN");
+        private const string DateFmt = "yyyy-MM-dd";
+
+        private static bool TryDate(string s, out DateTime d)
+        {
+            return DateTime.TryParseExact((s ?? "").Trim(), DateFmt, CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -41,6 +47,17 @@ namespace PerfumeShop.Admin
             string kw = txtSearch.Text.Trim();
             string status = ddlStatus.SelectedValue;
 
+            // Lọc theo ngày đặt hàng (để trống ô nào thì không giới hạn phía đó)
+            DateTime from, to;
+            bool hasFrom = TryDate(txtFrom.Text, out from);
+            bool hasTo = TryDate(txtTo.Text, out to);
+            if (hasFrom && hasTo && to.Date < from.Date)
+            {
+                Msg(false, "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
+                return;
+            }
+            DateTime toEnd = hasTo ? to.Date.AddDays(1) : DateTime.MaxValue;   // đến hết ngày "Đến ngày"
+
             using (var db = new PerfumeShopDBEntities())
             {
                 litPending.Text = db.Orders.Count(o => o.Status == ST_PENDING).ToString("N0", Vi);
@@ -49,6 +66,8 @@ namespace PerfumeShop.Admin
                 var q = db.Orders.AsQueryable();
 
                 if (status != "") q = q.Where(o => o.Status == status);
+                if (hasFrom) q = q.Where(o => o.OrderDate >= from);
+                if (hasTo) q = q.Where(o => o.OrderDate < toEnd);
 
                 if (kw != "")
                 {
@@ -90,6 +109,8 @@ namespace PerfumeShop.Admin
         {
             txtSearch.Text = "";
             ddlStatus.SelectedIndex = 0;
+            txtFrom.Text = "";
+            txtTo.Text = "";
             gvOrders.PageIndex = 0;
             BindOrders();
         }

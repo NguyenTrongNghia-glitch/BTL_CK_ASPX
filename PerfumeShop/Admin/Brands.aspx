@@ -4,6 +4,13 @@
     <style>
         .thumb { width: 44px; height: 44px; object-fit: contain; border-radius: .5rem; border: 1px solid #e5e8ee; background: #fff; }
         .logo-preview { max-height: 90px; }
+        .gv-pager table { margin: .75rem auto; }
+        .gv-pager td a, .gv-pager td span {
+            display: inline-block; padding: .3rem .65rem; margin: 0 2px;
+            border: 1px solid #dee2e6; border-radius: .375rem;
+            text-decoration: none; color: #0d6efd; background: #fff;
+        }
+        .gv-pager td span { background: #0d6efd; color: #fff; border-color: #0d6efd; }
     </style>
 </asp:Content>
 
@@ -57,9 +64,12 @@
                 <div class="table-responsive">
                     <asp:GridView ID="gvBrands" runat="server" AutoGenerateColumns="false" DataKeyNames="BrandId"
                         CssClass="table table-hover align-middle mb-0" GridLines="None"
+                        AllowPaging="true" PageSize="5"
+                        OnPageIndexChanging="gvBrands_PageIndexChanging"
                         OnRowCommand="gvBrands_RowCommand"
                         EmptyDataText="Chưa có thương hiệu nào.">
                         <HeaderStyle CssClass="table-light" />
+                        <PagerStyle CssClass="gv-pager" HorizontalAlign="Center" />
                         <EmptyDataRowStyle CssClass="text-center text-muted" />
                         <Columns>
                             <asp:TemplateField HeaderText="Logo">

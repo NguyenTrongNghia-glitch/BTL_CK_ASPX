@@ -24,6 +24,15 @@ namespace PerfumeShop.Admin
         protected global::System.Web.UI.WebControls.Literal litRevenue;
 
         /// <summary>
+        /// litPaidRevenue control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litPaidRevenue;
+
+        /// <summary>
         /// litOrders control.
         /// </summary>
         /// <remarks>
