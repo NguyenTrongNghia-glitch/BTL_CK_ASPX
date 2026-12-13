@@ -93,6 +93,9 @@
                 <a class="nav-item <%= Active("Orders.aspx") %>" href="<%= ResolveUrl("~/Admin/Orders.aspx") %>">
                     <i class="bi bi-receipt"></i> Đơn hàng
                 </a>
+                <a class="nav-item <%= Active("Revenue.aspx") %>" href="<%= ResolveUrl("~/Admin/Revenue.aspx") %>">
+                     <i class="bi bi-graph-up-arrow"></i> Doanh thu
+                </a>
                 <a class="nav-item <%= Active("Users.aspx") %>" href="<%= ResolveUrl("~/Admin/Users.aspx") %>">
                     <i class="bi bi-people"></i> Người dùng
                 </a>

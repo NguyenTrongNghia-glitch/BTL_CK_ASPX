@@ -21,7 +21,7 @@
                 <button class="btn btn-outline-dark w-100 d-lg-none mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#filterBox">
                     <i class="bi bi-funnel me-1"></i>Bộ lọc
                 </button>
-                <div class="collapse d-lg-block" id="filterBox">
+                <div class="collapse d-lg-block side-sticky" id="filterBox">
                     <asp:Literal ID="litFilters" runat="server"></asp:Literal>
                 </div>
             </aside>

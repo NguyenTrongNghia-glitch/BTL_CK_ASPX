@@ -23,7 +23,7 @@
 
             <!-- ===== THÔNG TIN CÁ NHÂN ===== -->
             <div class="col-12 col-lg-4">
-                <div class="co-box">
+                <div class="co-box side-sticky">
                     <h2 class="co-box-title">Thông tin cá nhân</h2>
 
                     <div class="mb-3">
@@ -80,6 +80,8 @@
 
                             <%# Eval("NoteHtml") %>
 
+                            <%# Eval("InvoiceHtml") %>
+
                             <asp:Panel runat="server" Visible='<%# (bool)Eval("CanRequestCancel") %>' CssClass="oh-cancel">
                                 <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="collapse" data-bs-target='#cancel<%# Eval("OrderId") %>'>Yêu cầu hủy đơn</button>
                                 <div class="collapse mt-2" id='cancel<%# Eval("OrderId") %>'>
@@ -95,6 +97,11 @@
                                     <asp:LinkButton runat="server" CssClass="btn btn-sm btn-danger" CommandName="RequestCancel" CommandArgument='<%# Eval("OrderId") %>'
                                         OnClientClick="return confirm('Gửi yêu cầu hủy đơn hàng này?');">Gửi yêu cầu hủy</asp:LinkButton>
                                 </div>
+                            </asp:Panel>
+
+                            <asp:Panel runat="server" Visible='<%# (bool)Eval("CanDelete") %>' CssClass="oh-cancel">
+                                <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-secondary" CommandName="DeleteOrder" CommandArgument='<%# Eval("OrderId") %>'
+                                    OnClientClick="return confirm('Xóa đơn hàng này khỏi lịch sử của bạn?');"><i class="bi bi-trash me-1"></i>Xóa đơn</asp:LinkButton>
                             </asp:Panel>
                         </div>
                     </ItemTemplate>

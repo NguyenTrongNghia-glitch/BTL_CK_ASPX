@@ -68,7 +68,7 @@ namespace PerfumeShop
                 {
                     sb.Append("<li><a class='dropdown-item' href='" + ResolveUrl("~/Admin/Default.aspx") + "'><i class='bi bi-speedometer2 me-2'></i>Trang quản trị</a></li>");
                 }
-
+                sb.Append("<li><a class='dropdown-item' href='" + ResolveUrl("~/MyAccount.aspx") + "'><i class='bi bi-person-lines-fill me-2'></i>Trang cá nhân</a></li>");
                 sb.Append("<li><a class='dropdown-item' href='" + ResolveUrl("~/Logout.aspx") + "'><i class='bi bi-box-arrow-right me-2'></i>Đăng xuất</a></li>");
                 sb.Append("</ul></div>");
             }

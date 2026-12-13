@@ -40,7 +40,7 @@ namespace PerfumeShop
                     + Row("Người nhận", o.ReceiverName)
                     + Row("Số điện thoại", o.Phone)
                     + Row("Địa chỉ", o.Address)
-                    + Row("Thanh toán", o.PaymentMethod)
+                    + Row("Thanh toán", ShopHelper.PaymentText(o.PaymentMethod))
                     + Row("Trạng thái", o.Status)
                     + (string.IsNullOrWhiteSpace(o.Note) ? "" : Row("Ghi chú", o.Note))
                     + "</dl>";
@@ -71,6 +71,21 @@ namespace PerfumeShop
                     sb.Append("</div>");
                 }
                 litItems.Text = sb.ToString();
+
+                // Nút tải hóa đơn (PDF / Excel)
+                if (InvoiceHelper.CanInvoice(o.Status))
+                {
+                    string pdf = ResolveUrl("~/InvoiceDownload.ashx?id=" + o.OrderId + "&format=pdf");
+                    string xlsx = ResolveUrl("~/InvoiceDownload.ashx?id=" + o.OrderId + "&format=xlsx");
+
+                    litInvoice.Text = "<div class='co-box mt-3 text-center'>"
+                        + "<h2 class='co-box-title'>Hóa đơn của bạn</h2>"
+                        + "<p class='small text-muted mb-3'>Lưu hóa đơn về máy theo định dạng bạn muốn.</p>"
+                        + "<div class='row g-2'>"
+                        + "<div class='col-12 col-sm-6'><a class='btn pd-btn-add w-100 text-center' href='" + pdf + "'><i class='bi bi-file-earmark-pdf me-2'></i>TẢI PDF</a></div>"
+                        + "<div class='col-12 col-sm-6'><a class='btn pd-btn-buy w-100 text-center' href='" + xlsx + "'><i class='bi bi-file-earmark-excel me-2'></i>TẢI EXCEL</a></div>"
+                        + "</div></div>";
+                }
             }
         }
 

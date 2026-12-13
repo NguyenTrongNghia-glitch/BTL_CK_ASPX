@@ -23,7 +23,7 @@ namespace PerfumeShop
         private const string ST_CANCEL_REQ = "Yêu cầu hủy";
         private const string ST_CANCELLED = "Đã hủy";
 
-        private const int PageSize = 5;
+        private const int PageSize = 2;
 
         private static readonly Regex EmailRx = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
         private static readonly Regex PhoneRx = new Regex(@"^\+?[0-9]{9,14}$", RegexOptions.Compiled);
@@ -41,6 +41,8 @@ namespace PerfumeShop
             public string TotalText { get; set; }
             public string NoteHtml { get; set; }
             public bool CanRequestCancel { get; set; }
+            public bool CanDelete { get; set; }
+            public string InvoiceHtml { get; set; }
         }
 
         protected void Page_Load(object sender, EventArgs e)
@@ -59,6 +61,7 @@ namespace PerfumeShop
 
                 if (Request.QueryString["saved"] == "1") ShowMsg("success", "Đã cập nhật thông tin cá nhân.");
                 if (Request.QueryString["cancel"] == "1") ShowMsg("success", "Đã gửi yêu cầu hủy. Cửa hàng sẽ xử lý sớm nhất có thể.");
+                if (Request.QueryString["deleted"] == "1") ShowMsg("success", "Đã xóa đơn hàng khỏi lịch sử của bạn.");
             }
         }
 
@@ -137,7 +140,8 @@ namespace PerfumeShop
 
             using (var db = new PerfumeShopDBEntities())
             {
-                var q = db.Orders.Where(o => o.UserId == uid);
+                // Đơn khách đã "xóa" (ẩn) thì không hiện trong lịch sử; Admin vẫn thấy bình thường
+                var q = db.Orders.Where(o => o.UserId == uid && !o.IsHiddenByUser);
 
                 int total = q.Count();
                 int totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
@@ -186,10 +190,12 @@ namespace PerfumeShop
                         BadgeClass = BadgeClass(st),
                         ItemsHtml = sb.ToString(),
                         Receiver = o.ReceiverName + " - " + o.Phone,
-                        PaymentText = o.PaymentMethod == "COD" ? "Thanh toán khi nhận hàng (COD)" : o.PaymentMethod,
+                        PaymentText = ShopHelper.PaymentText(o.PaymentMethod),
                         TotalText = ShopHelper.Money(o.TotalAmount),
                         NoteHtml = BuildNote(st, o.CancelReason),
-                        CanRequestCancel = st == ST_PENDING
+                        CanRequestCancel = st == ST_PENDING,
+                        CanDelete = st == ST_CANCELLED,
+                        InvoiceHtml = BuildInvoiceLinks(o.OrderId, st)
                     });
                 }
 
@@ -198,6 +204,18 @@ namespace PerfumeShop
                 pnlNoOrders.Visible = total == 0;
                 litPager.Text = BuildPager(page, totalPages);
             }
+        }
+
+        /// <summary>Liên kết tải hóa đơn PDF / Excel (chỉ đơn Chờ xác nhận và Đã xác nhận).</summary>
+        private string BuildInvoiceLinks(int orderId, string status)
+        {
+            if (!InvoiceHelper.CanInvoice(status)) return "";
+
+            string pdf = ResolveUrl("~/InvoiceDownload.ashx?id=" + orderId + "&format=pdf");
+            string xlsx = ResolveUrl("~/InvoiceDownload.ashx?id=" + orderId + "&format=xlsx");
+            return "<div class='oh-invoice'>Hóa đơn:"
+                + "<a href='" + pdf + "'><i class='bi bi-file-earmark-pdf me-1'></i>PDF</a>"
+                + "<a href='" + xlsx + "'><i class='bi bi-file-earmark-excel me-1'></i>Excel</a></div>";
         }
 
         private static string BadgeClass(string status)
@@ -252,13 +270,24 @@ namespace PerfumeShop
 
         protected void rptOrders_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
-            if (e.CommandName != "RequestCancel") return;
-
             int orderId = ToInt(Convert.ToString(e.CommandArgument));
-            var ddl = e.Item.FindControl("ddlReason") as DropDownList;
-            string reason = ddl == null ? "" : ddl.SelectedValue;
-            if (reason.Length > 255) reason = reason.Substring(0, 255);
+            if (orderId == 0) return;
 
+            if (e.CommandName == "RequestCancel")
+            {
+                var ddl = e.Item.FindControl("ddlReason") as DropDownList;
+                string reason = ddl == null ? "" : ddl.SelectedValue;
+                if (reason.Length > 255) reason = reason.Substring(0, 255);
+                RequestCancel(orderId, reason);
+            }
+            else if (e.CommandName == "DeleteOrder")
+            {
+                DeleteOrder(orderId);
+            }
+        }
+
+        private void RequestCancel(int orderId, string reason)
+        {
             int uid = ShopHelper.CurrentUserId(Session);
             using (var db = new PerfumeShopDBEntities())
             {
@@ -277,7 +306,39 @@ namespace PerfumeShop
                 db.SaveChanges();
             }
 
-            Response.Redirect("~/MyAccount.aspx?cancel=1", false);
+            RedirectBack("cancel=1");
+        }
+
+        /// <summary>
+        /// "Xóa" đơn khỏi lịch sử của khách = ẩn đơn (IsHiddenByUser = true), dữ liệu vẫn còn cho Admin.
+        /// Chỉ ẩn được đơn của chính mình và đã ở trạng thái "Đã hủy".
+        /// </summary>
+        private void DeleteOrder(int orderId)
+        {
+            int uid = ShopHelper.CurrentUserId(Session);
+            using (var db = new PerfumeShopDBEntities())
+            {
+                var o = db.Orders.FirstOrDefault(x => x.OrderId == orderId && x.UserId == uid);
+                if (o == null) { ShowMsg("danger", "Không tìm thấy đơn hàng."); return; }
+
+                if ((o.Status ?? "").Trim() != ST_CANCELLED)
+                {
+                    ShowMsg("warning", "Chỉ xóa được đơn hàng đã hủy.");
+                    return;
+                }
+
+                o.IsHiddenByUser = true;
+                db.SaveChanges();
+            }
+
+            RedirectBack("deleted=1");
+        }
+
+        /// <summary>Quay lại trang cá nhân, giữ nguyên số trang đang xem (nếu trang đó hết đơn thì tự lùi về trang cuối).</summary>
+        private void RedirectBack(string flag)
+        {
+            int page = ToInt(Request.QueryString["page"]);
+            Response.Redirect("~/MyAccount.aspx?" + flag + (page > 1 ? "&page=" + page : ""), false);
             Context.ApplicationInstance.CompleteRequest();
         }
 

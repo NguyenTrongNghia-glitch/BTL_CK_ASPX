@@ -35,6 +35,8 @@
                 </div>
             </div>
 
+            <asp:Literal ID="litInvoice" runat="server"></asp:Literal>
+
             <div class="text-center mt-4">
                 <a class="btn pd-btn-add px-4" href="<%= ResolveUrl("~/Products.aspx") %>">TIẾP TỤC MUA SẮM</a>
             </div>

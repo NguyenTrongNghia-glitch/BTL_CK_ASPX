@@ -16,6 +16,7 @@ namespace PerfumeShop
         protected global::System.Web.UI.WebControls.Literal litOrderId;
         protected global::System.Web.UI.WebControls.Literal litInfo;
         protected global::System.Web.UI.WebControls.Literal litItems;
+        protected global::System.Web.UI.WebControls.Literal litInvoice;
         protected global::System.Web.UI.WebControls.Literal litTotal;
     }
 }

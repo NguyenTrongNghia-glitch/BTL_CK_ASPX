@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using System.Web;
@@ -12,6 +14,16 @@ namespace PerfumeShop.Helpers
     public static class ShopHelper
     {
         public const int MaxQtyPerLine = 99;
+
+        // Giá trị lưu vào cột Orders.PaymentMethod (cột chỉ dài 10 ký tự, không dấu)
+        public const string PAY_COD = "COD";
+        public const string PAY_QR = "QR";
+
+        // Trạng thái đơn mới tạo - phải trùng với chữ trong Admin/Orders.aspx.cs
+        public const string ST_PENDING = "Chờ xác nhận";
+
+        // Khóa Session lưu thông tin đặt hàng đang chờ thanh toán QR
+        public const string PendingKey = "PendingCheckout";
 
         public static readonly CultureInfo Vi = new CultureInfo("vi-VN");
 
@@ -82,6 +94,125 @@ namespace PerfumeShop.Helpers
             }
         }
 
+        /// <summary>Chữ hiển thị cho phương thức thanh toán lưu trong CSDL.</summary>
+        public static string PaymentText(string method)
+        {
+            switch ((method ?? "").Trim())
+            {
+                case PAY_COD: return "Thanh toán khi nhận hàng (COD)";
+                case PAY_QR: return "Chuyển khoản QR (đã thanh toán)";
+                default: return method ?? "";
+            }
+        }
+
+        /// <summary>
+        /// Số tiền khách phải trả, tính lại từ CSDL (không tin số tiền từ trình duyệt).
+        /// buyVariantId > 0: chế độ "Mua ngay" (1 món); ngược lại tính cả giỏ hàng. Trả về 0 nếu giỏ trống hoặc sản phẩm không hợp lệ.
+        /// </summary>
+        public static decimal GetPayableTotal(int userId, int buyVariantId, int buyQty)
+        {
+            using (var db = new PerfumeShopDBEntities())
+            {
+                if (buyVariantId > 0)
+                {
+                    decimal? price = db.ProductVariants
+                        .Where(v => v.VariantId == buyVariantId && v.Product.IsActive)
+                        .Select(v => (decimal?)v.Price)
+                        .FirstOrDefault();
+                    return price == null ? 0 : price.Value * buyQty;
+                }
+
+                var rows = db.CartItems
+                    .Where(c => c.UserId == userId)
+                    .Select(c => new { c.Quantity, c.ProductVariant.Price })
+                    .ToList();
+                return rows.Sum(r => r.Price * r.Quantity);
+            }
+        }
+
+        /// <summary>
+        /// Tạo đơn hàng trong một transaction: kiểm tra kho, trừ kho, tạo Order + OrderDetail,
+        /// xóa giỏ hàng (chỉ khi thanh toán cả giỏ; "Mua ngay" thì giữ nguyên giỏ).
+        /// Trả về null nếu thành công, ngược lại trả về nội dung lỗi (transaction tự hoàn tác).
+        /// </summary>
+        public static string PlaceOrder(int userId, string name, string phone, string address, string note,
+                                        string paymentMethod, int buyVariantId, int buyQty, out int orderId)
+        {
+            orderId = 0;
+
+            using (var db = new PerfumeShopDBEntities())
+            using (var tx = db.Database.BeginTransaction())
+            {
+                // Nguồn hàng: "Mua ngay" -> đúng 1 món; ngược lại -> toàn bộ giỏ hàng
+                var items = new List<KeyValuePair<ProductVariant, int>>();
+                List<CartItem> cart = null;
+
+                if (buyVariantId > 0)
+                {
+                    var bv = db.ProductVariants.Include(x => x.Product).FirstOrDefault(x => x.VariantId == buyVariantId);
+                    if (bv == null) return "Sản phẩm không tồn tại.";
+                    items.Add(new KeyValuePair<ProductVariant, int>(bv, Math.Max(1, buyQty)));
+                }
+                else
+                {
+                    cart = db.CartItems
+                        .Include(c => c.ProductVariant.Product)
+                        .Where(c => c.UserId == userId)
+                        .ToList();
+
+                    if (cart.Count == 0) return "Giỏ hàng của bạn đang trống.";
+                    foreach (var c in cart) items.Add(new KeyValuePair<ProductVariant, int>(c.ProductVariant, c.Quantity));
+                }
+
+                var order = new Order
+                {
+                    UserId = userId,
+                    OrderDate = DateTime.Now,
+                    ReceiverName = name,
+                    Phone = phone,
+                    Address = address,
+                    Note = string.IsNullOrWhiteSpace(note) ? null : note,
+                    PaymentMethod = paymentMethod,
+                    Status = ST_PENDING
+                };
+
+                decimal total = 0;
+                foreach (var it in items)
+                {
+                    var v = it.Key;
+                    int qty = it.Value;
+                    string label = v.Product.Name + " " + v.VolumeMl + "ml";
+
+                    if (!v.Product.IsActive) return "Sản phẩm \"" + label + "\" hiện không còn bán. Vui lòng xóa khỏi giỏ.";
+                    if (v.Stock < qty)
+                    {
+                        return v.Stock <= 0
+                            ? "Sản phẩm \"" + label + "\" đã hết hàng."
+                            : "Sản phẩm \"" + label + "\" chỉ còn " + v.Stock + " sản phẩm, bạn đang đặt " + qty + ".";
+                    }
+
+                    v.Stock -= qty; // giữ hàng cho đơn này; nếu admin hủy đơn thì hoàn lại kho
+                    total += v.Price * qty;
+
+                    order.OrderDetails.Add(new OrderDetail
+                    {
+                        VariantId = v.VariantId,
+                        Quantity = qty,
+                        UnitPrice = v.Price   // chốt giá tại thời điểm đặt
+                    });
+                }
+
+                order.TotalAmount = total;
+                db.Orders.Add(order);
+                if (cart != null) db.CartItems.RemoveRange(cart);
+                db.SaveChanges();
+                tx.Commit();
+
+                orderId = order.OrderId;
+                return null;
+            }
+        }
+
         /// <summary>
         /// Thêm sản phẩm vào giỏ (cộng dồn nếu dung tích đó đã có trong giỏ).
         /// Trả về null nếu thành công, ngược lại trả về nội dung lỗi để hiện cho khách.
@@ -129,5 +260,22 @@ namespace PerfumeShop.Helpers
                 return null;
             }
         }
+    }
+
+    /// <summary>
+    /// Thông tin đặt hàng đang chờ thanh toán QR, lưu tạm trong Session.
+    /// Đơn hàng chỉ được tạo khi khách bấm "Tôi đã chuyển khoản".
+    /// </summary>
+    [Serializable]
+    public sealed class PendingCheckout
+    {
+        public string Name { get; set; }
+        public string Phone { get; set; }
+        public string Address { get; set; }
+        public string Note { get; set; }
+        public int BuyVariantId { get; set; }   // > 0 nếu là "Mua ngay"
+        public int BuyQty { get; set; }
+        public string Reference { get; set; }   // nội dung chuyển khoản
+        public DateTime CreatedAt { get; set; }
     }
 }

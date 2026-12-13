@@ -31,6 +31,7 @@ namespace PerfumeShop
         public string PaymentMethod { get; set; }
         public string Status { get; set; }
         public string CancelReason { get; set; }
+        public bool IsHiddenByUser { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }

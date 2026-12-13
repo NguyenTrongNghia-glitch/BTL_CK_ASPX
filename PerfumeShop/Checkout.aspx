@@ -53,8 +53,8 @@
 
                         <h2 class="co-box-title mt-4">Phương thức thanh toán</h2>
                         <asp:RadioButtonList ID="rblPayment" runat="server" CssClass="co-payment" RepeatLayout="Flow">
-                            <asp:ListItem Value="Thanh toán khi nhận hàng (COD)" Selected="True">Thanh toán khi nhận hàng (COD)</asp:ListItem>
-                            <asp:ListItem Value="Chuyển khoản ngân hàng">Chuyển khoản ngân hàng</asp:ListItem>
+                            <asp:ListItem Value="COD" Selected="True">Thanh toán khi nhận hàng (COD)</asp:ListItem>
+                            <asp:ListItem Value="QR">Chuyển khoản qua mã QR</asp:ListItem>
                         </asp:RadioButtonList>
                     </div>
                 </div>
@@ -64,7 +64,7 @@
                     <div class="co-box">
                         <h2 class="co-box-title">Đơn hàng của bạn</h2>
 
-                        <asp:Repeater ID="rptItems" runat="server">
+                        <asp:Repeater ID="rptItems" runat="server" OnItemCommand="rptItems_ItemCommand">
                             <ItemTemplate>
                                 <div class="co-line">
                                     <a class="co-thumb" href='<%# Eval("Url") %>'><%# Eval("ImgHtml") %></a>
@@ -73,6 +73,8 @@
                                         <a class="co-line-name" href='<%# Eval("Url") %>'><%#: Eval("Name") %></a>
                                         <div class="co-line-meta"><%# Eval("VolumeMl") %>ml &times; <%# Eval("Quantity") %></div>
                                         <%# (bool)Eval("OverStock") ? "<div class='co-line-warn'>Kho chỉ còn " + Eval("Stock") + " sản phẩm</div>" : "" %>
+                                        <asp:LinkButton runat="server" CssClass="co-remove" CommandName="RemoveItem" CommandArgument='<%# Eval("VariantId") %>'
+                                            Visible='<%# !BuyNowMode %>' OnClientClick="return confirm('Xóa sản phẩm này khỏi giỏ hàng?');"><i class="bi bi-trash me-1"></i>Xóa</asp:LinkButton>
                                     </div>
                                     <div class="co-line-total"><%#: Eval("LineTotalText") %></div>
                                 </div>

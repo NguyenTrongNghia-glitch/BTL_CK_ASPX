@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -15,13 +14,9 @@ namespace PerfumeShop
     /// </summary>
     public partial class Checkout : System.Web.UI.Page
     {
-        // Phải trùng với chữ mà Admin/Orders.aspx.cs đang dùng
-        private const string ST_PENDING = "Chờ xác nhận";
-        private const string PAY_COD = "COD";
-
         // Chế độ "Mua ngay": Checkout.aspx?buy=<VariantId>&qty=<số lượng> -> chỉ mua món này, không đụng giỏ hàng
         private int _buyVariantId, _buyQty;
-        private bool BuyNowMode { get { return _buyVariantId > 0; } }
+        protected bool BuyNowMode { get { return _buyVariantId > 0; } }
 
         private static readonly Regex PhoneRx = new Regex(@"^(0|\+84)\d{9,10}$", RegexOptions.Compiled);
 
@@ -60,6 +55,10 @@ namespace PerfumeShop
                 if (BuyNowMode)
                 {
                     litMsg.Text = "<div class='alert alert-info' role='alert'>Bạn đang mua nhanh sản phẩm này. Giỏ hàng của bạn không bị thay đổi.</div>";
+                }
+                if (Request.QueryString["qr"] == "expired")
+                {
+                    litMsg.Text = "<div class='alert alert-warning' role='alert'>Phiên thanh toán QR đã hết hạn. Vui lòng đặt hàng lại.</div>";
                 }
             }
 
@@ -185,7 +184,7 @@ namespace PerfumeShop
         }
 
         // =====================================================================
-        //  ĐẶT HÀNG (COD)
+        //  ĐẶT HÀNG (COD hoặc QR)
         // =====================================================================
 
         protected void btnPlaceOrder_Click(object sender, EventArgs e)
@@ -199,8 +198,41 @@ namespace PerfumeShop
             if (!PhoneRx.IsMatch(phone)) { ShowError("Số điện thoại không hợp lệ (ví dụ: 0901234567)."); return; }
             if (address.Length < 5) { ShowError("Vui lòng nhập địa chỉ nhận hàng đầy đủ."); return; }
 
+            int uid = ShopHelper.CurrentUserId(Session);
+
+            // ----- Thanh toán bằng mã QR: chuyển sang trang quét mã, đơn chỉ được tạo khi khách xác nhận đã chuyển khoản -----
+            if (rblPayment.SelectedValue == ShopHelper.PAY_QR)
+            {
+                var lines = LoadLines();
+                if (lines.Count == 0) { ShowError("Giỏ hàng của bạn đang trống."); return; }
+
+                var bad = lines.FirstOrDefault(l => l.OverStock);
+                if (bad != null)
+                {
+                    ShowError("Sản phẩm \"" + bad.Name + " " + bad.VolumeMl + "ml\" chỉ còn " + bad.Stock + " sản phẩm.");
+                    return;
+                }
+
+                Session[ShopHelper.PendingKey] = new PendingCheckout
+                {
+                    Name = name,
+                    Phone = phone,
+                    Address = address,
+                    Note = note,
+                    BuyVariantId = _buyVariantId,
+                    BuyQty = _buyQty,
+                    Reference = "PS" + Guid.NewGuid().ToString("N").Substring(0, 6).ToUpperInvariant(),
+                    CreatedAt = DateTime.Now
+                };
+
+                Response.Redirect("~/QrPayment.aspx", false);
+                Context.ApplicationInstance.CompleteRequest();
+                return;
+            }
+
+            // ----- Thanh toán khi nhận hàng (COD): tạo đơn ngay -----
             int orderId;
-            string error = PlaceOrder(ShopHelper.CurrentUserId(Session), name, phone, address, note, out orderId);
+            string error = ShopHelper.PlaceOrder(uid, name, phone, address, note, ShopHelper.PAY_COD, _buyVariantId, _buyQty, out orderId);
 
             if (error != null)
             {
@@ -213,85 +245,33 @@ namespace PerfumeShop
             Context.ApplicationInstance.CompleteRequest();
         }
 
-        /// <summary>
-        /// Tạo đơn trong một transaction: kiểm tra kho, trừ kho, tạo Order + OrderDetail, xóa giỏ.
-        /// Trả về null nếu thành công, ngược lại trả về nội dung lỗi (transaction tự hoàn tác).
-        /// </summary>
-        private string PlaceOrder(int userId, string name, string phone, string address, string note, out int orderId)
+        // =====================================================================
+        //  XÓA SẢN PHẨM KHỎI GIỎ HÀNG
+        // =====================================================================
+
+        protected void rptItems_ItemCommand(object source, System.Web.UI.WebControls.RepeaterCommandEventArgs e)
         {
-            orderId = 0;
+            // "Mua ngay" không dùng giỏ hàng nên không có nút xóa
+            if (e.CommandName != "RemoveItem" || BuyNowMode) return;
 
+            int variantId;
+            if (!int.TryParse(Convert.ToString(e.CommandArgument), out variantId)) return;
+
+            int uid = ShopHelper.CurrentUserId(Session);
             using (var db = new PerfumeShopDBEntities())
-            using (var tx = db.Database.BeginTransaction())
             {
-                // Nguồn hàng: "Mua ngay" -> đúng 1 món; ngược lại -> toàn bộ giỏ hàng
-                var items = new List<KeyValuePair<ProductVariant, int>>();
-                List<CartItem> cart = null;
-
-                if (BuyNowMode)
+                // Lọc theo UserId: khách chỉ xóa được món trong giỏ của chính mình
+                var item = db.CartItems.FirstOrDefault(c => c.UserId == uid && c.VariantId == variantId);
+                if (item != null)
                 {
-                    var bv = db.ProductVariants.Include(x => x.Product).FirstOrDefault(x => x.VariantId == _buyVariantId);
-                    if (bv == null) return "Sản phẩm không tồn tại.";
-                    items.Add(new KeyValuePair<ProductVariant, int>(bv, _buyQty));
+                    db.CartItems.Remove(item);
+                    db.SaveChanges();
                 }
-                else
-                {
-                    cart = db.CartItems
-                        .Include(c => c.ProductVariant.Product)
-                        .Where(c => c.UserId == userId)
-                        .ToList();
-
-                    if (cart.Count == 0) return "Giỏ hàng của bạn đang trống.";
-                    foreach (var c in cart) items.Add(new KeyValuePair<ProductVariant, int>(c.ProductVariant, c.Quantity));
-                }
-
-                var order = new Order
-                {
-                    UserId = userId,
-                    OrderDate = DateTime.Now,
-                    ReceiverName = name,
-                    Phone = phone,
-                    Address = address,
-                    Note = note == "" ? null : note,
-                    PaymentMethod = PAY_COD,
-                    Status = ST_PENDING
-                };
-
-                decimal total = 0;
-                foreach (var it in items)
-                {
-                    var v = it.Key;
-                    int qty = it.Value;
-                    string label = v.Product.Name + " " + v.VolumeMl + "ml";
-
-                    if (!v.Product.IsActive) return "Sản phẩm \"" + label + "\" hiện không còn bán. Vui lòng xóa khỏi giỏ.";
-                    if (v.Stock < qty)
-                    {
-                        return v.Stock <= 0
-                            ? "Sản phẩm \"" + label + "\" đã hết hàng."
-                            : "Sản phẩm \"" + label + "\" chỉ còn " + v.Stock + " sản phẩm, bạn đang đặt " + qty + ".";
-                    }
-
-                    v.Stock -= qty; // giữ hàng cho đơn này; nếu admin hủy đơn thì hoàn lại kho
-                    total += v.Price * qty;
-
-                    order.OrderDetails.Add(new OrderDetail
-                    {
-                        VariantId = v.VariantId,
-                        Quantity = qty,
-                        UnitPrice = v.Price   // chốt giá tại thời điểm đặt
-                    });
-                }
-
-                order.TotalAmount = total;
-                db.Orders.Add(order);
-                if (cart != null) db.CartItems.RemoveRange(cart);   // "Mua ngay" thì giữ nguyên giỏ hàng
-                db.SaveChanges();
-                tx.Commit();
-
-                orderId = order.OrderId;
-                return null;
             }
+
+            // Nạp lại giỏ để hiện đúng sau khi xóa; không chuyển trang để khách không mất thông tin vừa nhập
+            LoadCart();
+            litMsg.Text = "<div class='alert alert-success' role='alert'>Đã xóa sản phẩm khỏi giỏ hàng.</div>";
         }
 
         private void ShowError(string text)
