@@ -10,7 +10,7 @@ namespace PerfumeShop.Helpers
     public static class PhoneHelper
     {
         public const string ErrorText =
-            "Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam 10 chữ số (ví dụ: 0912345678 hoặc +84912345678).";
+            "Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam 10 chữ số.";
 
         private static readonly Regex JunkRx = new Regex(@"[\s.\-()]", RegexOptions.Compiled);
         private static readonly Regex ValidRx = new Regex(@"^0[35789][0-9]{8}$", RegexOptions.Compiled);

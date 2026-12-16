@@ -67,6 +67,10 @@ namespace PerfumeShop
                 {
                     ShowMsg("Email này đã được đăng ký."); return;
                 }
+                if (db.Users.Any(u => u.Phone == phone))
+                {
+                    ShowMsg("Số điện thoại này đã được đăng ký."); return;
+                }
 
                 // Vai trò luôn do server gán là "User" - tuyệt đối không nhận từ form
                 var newUser = new PerfumeShop.User

@@ -242,6 +242,7 @@
     <Compile Include="Helpers\InvoiceHelper.cs" />
     <Compile Include="Helpers\PasswordHelper.cs" />
     <Compile Include="Helpers\PhoneHelper.cs" />
+    <Compile Include="Helpers\ReturnHelper.cs" />
     <Compile Include="Helpers\RevenueHelper.cs" />
     <Compile Include="Helpers\ShopHelper.cs" />
     <Compile Include="InvoiceDownload.ashx.cs">

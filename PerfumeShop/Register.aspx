@@ -47,8 +47,8 @@
                     <div class="col-12 col-md-6">
                         <label for="txtPhone" class="form-label">Số điện thoại</label>
                         <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" MaxLength="20"
-                            autocomplete="tel" TextMode="Phone" required="required" placeholder="0912345678"
-                            ToolTip="Số di động Việt Nam 10 chữ số, ví dụ 0912345678 hoặc +84912345678"></asp:TextBox>
+                            autocomplete="tel" TextMode="Phone" required="required"
+                            ToolTip="Số di động Việt Nam 10 chữ số, bắt đầu bằng 0 hoặc +84"></asp:TextBox>
                     </div>
 
                     <div class="col-12">

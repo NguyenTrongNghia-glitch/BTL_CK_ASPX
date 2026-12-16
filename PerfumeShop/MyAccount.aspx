@@ -41,7 +41,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="<%= txtPhone.ClientID %>">Số điện thoại</label>
                         <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" MaxLength="20" TextMode="Phone"
-                            required="required" placeholder="0912345678"></asp:TextBox>
+                            required="required"></asp:TextBox>
                     </div>
 
                     <asp:Button ID="btnSave" runat="server" Text="LƯU THAY ĐỔI" CssClass="btn pd-btn-add w-100" OnClick="btnSave_Click" />

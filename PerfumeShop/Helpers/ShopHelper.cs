@@ -184,14 +184,23 @@ namespace PerfumeShop.Helpers
                     string label = v.Product.Name + " " + v.VolumeMl + "ml";
 
                     if (!v.Product.IsActive) return "Sản phẩm \"" + label + "\" hiện không còn bán. Vui lòng xóa khỏi giỏ.";
-                    if (v.Stock < qty)
+
+                    // Trừ kho NGUYÊN TỬ: chỉ trừ nếu kho còn đủ. Câu lệnh UPDATE khóa dòng trong lúc thực thi,
+                    // nên dù hai người đặt cùng lúc thì chỉ một người trừ thành công.
+                    int rows = db.Database.ExecuteSqlCommand(
+                        "UPDATE ProductVariants SET Stock = Stock - {0} WHERE VariantId = {1} AND Stock >= {0}",
+                        qty, v.VariantId);
+
+                    if (rows == 0)
                     {
+                        // Lấy số tồn mới nhất để báo cho khách (transaction sẽ được hoàn tác khi thoát khối using)
+                        db.Entry(v).Reload();
                         return v.Stock <= 0
-                            ? "Sản phẩm \"" + label + "\" đã hết hàng."
+                            ? "Sản phẩm \"" + label + "\" vừa hết hàng."
                             : "Sản phẩm \"" + label + "\" chỉ còn " + v.Stock + " sản phẩm, bạn đang đặt " + qty + ".";
                     }
 
-                    v.Stock -= qty; // giữ hàng cho đơn này; nếu admin hủy đơn thì hoàn lại kho
+                    // KHÔNG gán v.Stock trong bộ nhớ: nếu gán, EF sẽ ghi đè số tồn đã trừ ở trên.
                     total += v.Price * qty;
 
                     order.OrderDetails.Add(new OrderDetail
@@ -256,7 +265,15 @@ namespace PerfumeShop.Helpers
                     item.Quantity = inCart + quantity;
                 }
 
-                db.SaveChanges();
+                try
+                {
+                    db.SaveChanges();
+                }
+                catch (System.Data.Entity.Infrastructure.DbUpdateException)
+                {
+                    // Bấm đúp: request kia đã thêm dòng này trước (khóa UserId + VariantId)
+                    return "Có lỗi khi thêm vào giỏ, vui lòng thử lại.";
+                }
                 return null;
             }
         }

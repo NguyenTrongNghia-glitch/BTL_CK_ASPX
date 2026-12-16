@@ -106,6 +106,11 @@ namespace PerfumeShop
                     ShowMsg("danger", "Email này đã được tài khoản khác sử dụng.");
                     return;
                 }
+                if (db.Users.Any(x => x.Phone == phone && x.UserId != uid))
+                {
+                    ShowMsg("danger", "Số điện thoại này đã được tài khoản khác sử dụng.");
+                    return;
+                }
 
                 user.FullName = fullName;
                 user.Email = email;
