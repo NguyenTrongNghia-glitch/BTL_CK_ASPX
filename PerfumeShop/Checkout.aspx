@@ -40,7 +40,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="<%= txtPhone.ClientID %>">Số điện thoại</label>
-                            <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" MaxLength="20"></asp:TextBox>
+                            <asp:TextBox ID="txtPhone" runat="server" CssClass="form-control" MaxLength="20" placeholder="0912345678"></asp:TextBox>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="<%= txtAddress.ClientID %>">Địa chỉ nhận hàng</label>

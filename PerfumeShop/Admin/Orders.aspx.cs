@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Web.UI.WebControls;
+using PerfumeShop.Helpers;
 
 namespace PerfumeShop.Admin
 {
@@ -71,11 +72,14 @@ namespace PerfumeShop.Admin
 
                 if (kw != "")
                 {
+                    // Từ khóa dạng số điện thoại (có dấu cách, +84...) được chuẩn hóa trước khi tìm
+                    string kwPhone = PhoneHelper.SearchKey(kw);
+
                     int kwId;
                     if (int.TryParse(kw.TrimStart('#'), out kwId))
-                        q = q.Where(o => o.OrderId == kwId || o.ReceiverName.Contains(kw) || o.Phone.Contains(kw));
+                        q = q.Where(o => o.OrderId == kwId || o.ReceiverName.Contains(kw) || o.Phone.Contains(kw) || o.Phone.Contains(kwPhone));
                     else
-                        q = q.Where(o => o.ReceiverName.Contains(kw) || o.Phone.Contains(kw));
+                        q = q.Where(o => o.ReceiverName.Contains(kw) || o.Phone.Contains(kw) || o.Phone.Contains(kwPhone));
                 }
 
                 var data = q

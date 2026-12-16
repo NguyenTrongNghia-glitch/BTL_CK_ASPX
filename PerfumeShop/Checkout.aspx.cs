@@ -18,7 +18,6 @@ namespace PerfumeShop
         private int _buyVariantId, _buyQty;
         protected bool BuyNowMode { get { return _buyVariantId > 0; } }
 
-        private static readonly Regex PhoneRx = new Regex(@"^(0|\+84)\d{9,10}$", RegexOptions.Compiled);
 
         /// <summary>Một dòng trong đơn hàng (public để Repeater đọc được bằng Eval).</summary>
         public sealed class CartLine
@@ -88,7 +87,7 @@ namespace PerfumeShop
                 if (u != null)
                 {
                     txtName.Text = u.FullName;
-                    txtPhone.Text = u.Phone;
+                    txtPhone.Text = PhoneHelper.Normalize(u.Phone);
                 }
             }
         }
@@ -190,12 +189,12 @@ namespace PerfumeShop
         protected void btnPlaceOrder_Click(object sender, EventArgs e)
         {
             string name = txtName.Text.Trim();
-            string phone = Regex.Replace(txtPhone.Text ?? "", @"[\s.\-]", "");
+            string phone = PhoneHelper.Normalize(txtPhone.Text);
             string address = txtAddress.Text.Trim();
             string note = txtNote.Text.Trim();
 
             if (name.Length < 2) { ShowError("Vui lòng nhập họ và tên người nhận."); return; }
-            if (!PhoneRx.IsMatch(phone)) { ShowError("Số điện thoại không hợp lệ (ví dụ: 0901234567)."); return; }
+            if (!PhoneHelper.IsValid(phone)) { ShowError(PhoneHelper.ErrorText); return; }
             if (address.Length < 5) { ShowError("Vui lòng nhập địa chỉ nhận hàng đầy đủ."); return; }
 
             int uid = ShopHelper.CurrentUserId(Session);

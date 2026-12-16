@@ -26,7 +26,6 @@ namespace PerfumeShop
         private const int PageSize = 2;
 
         private static readonly Regex EmailRx = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
-        private static readonly Regex PhoneRx = new Regex(@"^\+?[0-9]{9,14}$", RegexOptions.Compiled);
 
         /// <summary>Một đơn hàng trong lịch sử (public để Repeater đọc được bằng Eval).</summary>
         public sealed class OrderRow
@@ -80,7 +79,7 @@ namespace PerfumeShop
                 litUsername.Text = HttpUtility.HtmlEncode(u.Username);
                 txtFullName.Text = u.FullName;
                 txtEmail.Text = u.Email;
-                txtPhone.Text = u.Phone;
+                txtPhone.Text = PhoneHelper.Normalize(u.Phone);
             }
         }
 
@@ -88,12 +87,13 @@ namespace PerfumeShop
         {
             string fullName = Regex.Replace(txtFullName.Text.Trim(), @"\s+", " ");
             string email = txtEmail.Text.Trim();
-            string phone = Regex.Replace(txtPhone.Text ?? "", @"[\s.\-]", "");
+            string phone = PhoneHelper.Normalize(txtPhone.Text);
 
             // Kiểm tra giống trang Đăng ký (luôn kiểm tra ở server)
             if (fullName.Length < 2 || fullName.Length > 100) { ShowMsg("danger", "Họ và tên phải từ 2 đến 100 ký tự."); return; }
             if (email.Length > 100 || !EmailRx.IsMatch(email)) { ShowMsg("danger", "Email không hợp lệ."); return; }
-            if (phone != "" && !PhoneRx.IsMatch(phone)) { ShowMsg("danger", "Số điện thoại không hợp lệ (chỉ gồm 9-14 chữ số, có thể bắt đầu bằng +)."); return; }
+            if (!PhoneHelper.IsValid(phone)) { ShowMsg("danger", PhoneHelper.ErrorText); return; }   // bắt buộc
+            txtPhone.Text = phone;   // hiển thị lại dạng đã chuẩn hóa
 
             int uid = ShopHelper.CurrentUserId(Session);
             using (var db = new PerfumeShopDBEntities())
@@ -109,7 +109,7 @@ namespace PerfumeShop
 
                 user.FullName = fullName;
                 user.Email = email;
-                user.Phone = phone == "" ? null : phone;
+                user.Phone = phone;
 
                 try
                 {

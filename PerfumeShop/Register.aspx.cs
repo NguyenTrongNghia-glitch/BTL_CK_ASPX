@@ -11,7 +11,6 @@ namespace PerfumeShop
     {
         private static readonly Regex UsernameRx = new Regex(@"^[A-Za-z0-9_.]{3,50}$", RegexOptions.Compiled);
         private static readonly Regex EmailRx = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
-        private static readonly Regex PhoneRx = new Regex(@"^\+?[0-9]{9,14}$", RegexOptions.Compiled);
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -28,7 +27,7 @@ namespace PerfumeShop
             string fullName = Regex.Replace(txtFullName.Text.Trim(), @"\s+", " ");
             string username = txtUsername.Text.Trim();
             string email = txtEmail.Text.Trim();
-            string phone = txtPhone.Text.Trim();
+            string phone = PhoneHelper.Normalize(txtPhone.Text);   // bỏ dấu cách/chấm, +84 -> 0
             string password = txtPassword.Text;
             string confirm = txtConfirm.Text;
 
@@ -45,9 +44,9 @@ namespace PerfumeShop
             {
                 ShowMsg("Email không hợp lệ."); return;
             }
-            if (phone != "" && !PhoneRx.IsMatch(phone))
+            if (!PhoneHelper.IsValid(phone))   // bắt buộc
             {
-                ShowMsg("Số điện thoại không hợp lệ (chỉ gồm 9-14 chữ số, có thể bắt đầu bằng +)."); return;
+                ShowMsg(PhoneHelper.ErrorText); return;
             }
             if (password.Length < 6 || password.Length > 100)
             {
@@ -75,7 +74,7 @@ namespace PerfumeShop
                     FullName = fullName,
                     Username = username,
                     Email = email,
-                    Phone = phone == "" ? null : phone,
+                    Phone = phone,
                     PasswordHash = PasswordHelper.Hash(password),
                     Role = AuthHelper.RoleUser,
                     CreatedAt = DateTime.Now,
