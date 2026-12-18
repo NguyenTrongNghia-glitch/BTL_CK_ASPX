@@ -59,7 +59,7 @@ namespace PerfumeShop.Admin
             txtCountry.Text = "";
             txtLogoUrl.Text = "";
             chkActive.Checked = true;
-            imgLogo.Visible = false;
+            imgLogo.ImageUrl = "";
         }
 
         protected void btnCancel_Click(object sender, EventArgs e)
@@ -142,15 +142,8 @@ namespace PerfumeShop.Admin
                     txtLogoUrl.Text = b.LogoUrl;
                     chkActive.Checked = (b.IsActive == true);
 
-                    if (string.IsNullOrWhiteSpace(b.LogoUrl))
-                    {
-                        imgLogo.Visible = false;
-                    }
-                    else
-                    {
-                        imgLogo.ImageUrl = b.LogoUrl;
-                        imgLogo.Visible = true;
-                    }
+                    // Khung logo luôn hiển thị; JavaScript trên trang hiện ảnh hoặc chữ "Chưa có ảnh"
+                    imgLogo.ImageUrl = string.IsNullOrWhiteSpace(b.LogoUrl) ? "" : b.LogoUrl;
                 }
             }
             else if (e.CommandName == "DeleteBrand")

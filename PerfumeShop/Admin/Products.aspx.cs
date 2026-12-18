@@ -219,7 +219,7 @@ namespace PerfumeShop.Admin
                 ddlConcentration.SelectedIndex = 0;
                 ddlGender.SelectedIndex = 0;
                 chkActive.Checked = true;
-                imgPreview.Visible = false;
+                imgPreview.ImageUrl = "";
 
                 // Thêm mới: nhập dung tích / giá / tồn kho ngay trong khung thông tin sản phẩm
                 txtFirstVolume.Text = "";
@@ -373,13 +373,8 @@ namespace PerfumeShop.Admin
 
         private void ShowPreview(string url)
         {
-            if (string.IsNullOrWhiteSpace(url))
-            {
-                imgPreview.Visible = false;
-                return;
-            }
-            imgPreview.ImageUrl = url;
-            imgPreview.Visible = true;
+            // Khung ảnh luôn hiển thị; trình duyệt (JavaScript trên trang) tự hiện ảnh hoặc chữ "Chưa có ảnh"
+            imgPreview.ImageUrl = string.IsNullOrWhiteSpace(url) ? "" : url;
         }
 
         // =====================================================================

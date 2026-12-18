@@ -11,6 +11,11 @@
         .gv-pager td span { background: #0d6efd; color: #fff; border-color: #0d6efd; }
         .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: .5rem; border: 1px solid #e5e8ee; }
         .preview { max-height: 220px; }
+        .img-box { width: 100%; max-width: 220px; height: 220px; border: 1px solid #dee2e6; border-radius: .5rem; background: #f8f9fa; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .img-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+        .img-box.has-img img { display: block; }
+        .img-box.has-img .img-empty { display: none; }
+        .img-box .img-empty { color: #6c757d; font-size: .875rem; padding: .5rem; text-align: center; }
     </style>
 </asp:Content>
 
@@ -204,11 +209,16 @@
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-header bg-white border-0 pt-3"><h6 class="mb-0">Hình ảnh &amp; trạng thái</h6></div>
                     <div class="card-body">
-                        <asp:Image ID="imgPreview" runat="server" CssClass="img-fluid rounded border mb-3 preview" Visible="false" />
+                        <div class="img-box mb-3">
+                            <asp:Image ID="imgPreview" runat="server" AlternateText="Ảnh xem trước" />
+                            <span class="img-empty">Chưa có ảnh</span>
+                        </div>
                         <div class="mb-3">
                             <label class="form-label">Tải ảnh lên</label>
                             <asp:FileUpload ID="fuImage" runat="server" CssClass="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" />
                             <div class="form-text">JPG, PNG, WEBP, GIF - tối đa 3MB.</div>
+                            <button type="button" id="imgPickerClear" class="btn btn-sm btn-outline-secondary mt-2" style="display:none">Bỏ chọn file</button>
+                            <div id="imgPickerMsg" class="form-text"></div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">hoặc dán đường dẫn ảnh</label>
@@ -298,5 +308,84 @@
         </asp:Panel>
 
     </asp:Panel>
+
+    <script>
+    (function () {
+        var file = document.getElementById('<%= fuImage.ClientID %>');
+        var txt  = document.getElementById('<%= txtImageUrl.ClientID %>');
+        var img  = document.getElementById('<%= imgPreview.ClientID %>');
+        var msg  = document.getElementById('imgPickerMsg');
+        var clr  = document.getElementById('imgPickerClear');
+        if (!file || !txt || !img) return;          // form đang ẩn (chế độ danh sách)
+
+        var box = img.parentNode;
+        var empty = box.querySelector('.img-empty');
+        var root = '<%= ResolveUrl("~/") %>';
+        var maxBytes = 3 * 1024 * 1024;
+        var okExt = /\.(jpe?g|png|webp|gif)$/i;
+        var orig = txt.value.trim();                // đường dẫn đang lưu (khi sửa)
+        var before = txt.value;                     // giá trị ô đường dẫn trước khi chọn file
+        var objUrl = null, timer = null;
+
+        function say(text, bad) {
+            msg.textContent = text;
+            msg.className = 'form-text ' + (bad ? 'text-danger' : 'text-muted');
+        }
+        function resolve(u) {
+            u = u.trim();
+            return u.indexOf('~/') === 0 ? root + u.substring(2) : u;
+        }
+        function setEmpty(t) { empty.textContent = t; box.classList.remove('has-img'); }
+        function setSrc(src) {
+            if (!src) { img.removeAttribute('src'); setEmpty('Chưa có ảnh'); return; }
+            setEmpty('Đang tải ảnh...');
+            img.src = src;
+        }
+        img.onload  = function () { if (img.getAttribute('src')) box.classList.add('has-img'); };
+        img.onerror = function () { if (img.getAttribute('src')) setEmpty('Không tải được ảnh'); };
+
+        // Chỉ được chọn 1 trong 2: chọn file thì khóa ô đường dẫn, gõ đường dẫn mới thì khóa ô chọn file
+        function sync() {
+            var hasFile = file.files && file.files.length > 0;
+            var t = txt.value.trim();
+            txt.readOnly = hasFile;
+            file.disabled = (!hasFile && t !== '' && t !== orig);
+            clr.style.display = hasFile ? 'inline-block' : 'none';
+            if (hasFile) say('Đang dùng ảnh tải lên, ô đường dẫn tạm khóa. Bấm "Bỏ chọn file" để dùng đường dẫn.', false);
+            else if (file.disabled) say('Đang dùng đường dẫn ảnh. Muốn tải ảnh lên thì xóa hoặc trả ô đường dẫn về như cũ.', false);
+            else say('', false);
+        }
+        function clearFile() {
+            file.value = '';
+            if (objUrl) { URL.revokeObjectURL(objUrl); objUrl = null; }
+            txt.value = before;
+            setSrc(resolve(txt.value));
+            sync();
+        }
+
+        file.addEventListener('change', function () {
+            var f = file.files && file.files[0];
+            if (!f) { clearFile(); return; }
+            if (!okExt.test(f.name)) { clearFile(); say('Chỉ chấp nhận ảnh JPG, PNG, WEBP hoặc GIF.', true); return; }
+            if (f.size > maxBytes) { clearFile(); say('Ảnh quá lớn (tối đa 3MB).', true); return; }
+            before = txt.value;
+            if (objUrl) URL.revokeObjectURL(objUrl);
+            objUrl = URL.createObjectURL(f);
+            setSrc(objUrl);
+            sync();
+        });
+        clr.addEventListener('click', clearFile);
+
+        txt.addEventListener('input', function () {
+            sync();
+            clearTimeout(timer);
+            timer = setTimeout(function () { setSrc(resolve(txt.value)); }, 400);
+        });
+
+        // Khởi tạo: hiện ảnh theo ô đường dẫn (khi sửa là ảnh đang lưu)
+        setSrc(resolve(txt.value));
+        sync();
+    })();
+    </script>
 
 </asp:Content>
