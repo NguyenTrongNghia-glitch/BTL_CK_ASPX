@@ -1,13 +1,15 @@
 ﻿<%@ Page Title="PerfumeShop - Nước hoa chính hãng" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Default.aspx.cs" Inherits="PerfumeShop.Default" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="HeadContent" runat="server">
+    <style>
+        .hero-img { width: 100%; height: auto; }
+    </style>
 </asp:Content>
 
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
 
     <!-- ===== 1. BANNER LỚN (Bootstrap carousel) =====
-         Muốn dùng ảnh thật: thêm style="background-image:url('...')" vào thẻ .hero-slide
-         (ảnh nên rộng khoảng 1920x650, đặt trong Content/images/banners). -->
+         Ảnh banner nằm trong Content/images/banners (BannerNam, BannerNu, BannerUni), bấm vào ảnh sẽ sang danh sách theo giới tính. -->
     <section id="heroCarousel" class="carousel slide hero" data-bs-ride="carousel" data-bs-interval="5000">
         <div class="carousel-indicators">
             <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-label="Banner 1"></button>
@@ -17,42 +19,21 @@
 
         <div class="carousel-inner">
             <div class="carousel-item active">
-                <div class="hero-slide hero-1">
-                    <div class="container">
-                        <div class="hero-text">
-                            <span class="hero-eyebrow">Bộ sưu tập mới</span>
-                            <h2>Tìm mùi hương<br />thuộc về bạn</h2>
-                            <p>Hàng trăm mùi hương chính hãng từ các thương hiệu nổi tiếng thế giới.</p>
-                            <a class="btn btn-hero" href="<%= ResolveUrl("~/Products.aspx") %>">Khám phá ngay</a>
-                        </div>
-                    </div>
-                </div>
+                <a href="<%= ResolveUrl("~/Products.aspx?gender=Nam") %>">
+                    <img src="<%= ResolveUrl("~/Content/images/banners/BannerNam.png") %>" class="d-block w-100 hero-img" alt="Nước hoa Nam" />
+                </a>
             </div>
 
             <div class="carousel-item">
-                <div class="hero-slide hero-2">
-                    <div class="container">
-                        <div class="hero-text">
-                            <span class="hero-eyebrow">Hương thơm nổi bật</span>
-                            <h2>Tinh tế trong<br />từng nốt hương</h2>
-                            <p>Từ Eau de Toilette tươi mát đến Parfum đậm sâu, chọn nồng độ hợp với bạn.</p>
-                            <a class="btn btn-hero" href="<%= ResolveUrl("~/Products.aspx?sort=desc") %>">Xem hàng cao cấp</a>
-                        </div>
-                    </div>
-                </div>
+                <a href="<%= ResolveUrl("~/Products.aspx?gender=" + HttpUtility.UrlEncode("Nữ")) %>">
+                    <img src="<%= ResolveUrl("~/Content/images/banners/BannerNu.png") %>" class="d-block w-100 hero-img" alt="Nước hoa Nữ" />
+                </a>
             </div>
 
             <div class="carousel-item">
-                <div class="hero-slide hero-3">
-                    <div class="container">
-                        <div class="hero-text">
-                            <span class="hero-eyebrow">Quà tặng ý nghĩa</span>
-                            <h2>Gói quà &amp; tư vấn<br />hoàn toàn miễn phí</h2>
-                            <p>Chọn một món quà để lại dấu ấn trong trí nhớ của người nhận.</p>
-                            <a class="btn btn-hero" href="<%= ResolveUrl("~/Products.aspx?sort=new") %>">Xem hàng mới về</a>
-                        </div>
-                    </div>
-                </div>
+                <a href="<%= ResolveUrl("~/Products.aspx?gender=Unisex") %>">
+                    <img src="<%= ResolveUrl("~/Content/images/banners/BannerUni.png") %>" class="d-block w-100 hero-img" alt="Nước hoa Unisex" />
+                </a>
             </div>
         </div>
 

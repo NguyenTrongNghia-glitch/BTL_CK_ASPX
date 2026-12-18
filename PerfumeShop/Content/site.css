@@ -1513,3 +1513,14 @@ html {
     .co-remove:hover {
         color: #b3412f;
     }
+
+.hero-img {
+    width: 100%;
+    height: auto; /* giữ đúng tỉ lệ ảnh, không bị cắt */
+}
+
+/* Nếu muốn cả 3 banner cao bằng nhau dù ảnh khác tỉ lệ, dùng thay cho đoạn trên: */
+/*
+.hero-img { height: 450px; object-fit: cover; }
+@media (max-width: 768px) { .hero-img { height: 220px; } }
+*/
