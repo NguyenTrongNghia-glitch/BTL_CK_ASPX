@@ -47,11 +47,12 @@ namespace PerfumeShop.Helpers
         public const string ShopPhone = "0900 000 000";
         public const string ShopEmail = "support@perfumeshop.local";
 
-        // Chỉ đơn "Chờ xác nhận" và "Đã xác nhận" mới có hóa đơn (phải trùng chữ trong Admin/Orders.aspx.cs)
+        // Đơn chưa bị hủy (Chờ xác nhận, Đang giao, Đã giao thành công, Hoàn thành) mới có hóa đơn; Yêu cầu hủy và Đã hủy thì không
         public static bool CanInvoice(string status)
         {
             status = (status ?? "").Trim();
-            return status == "Chờ xác nhận" || status == "Đã xác nhận";
+            return status == ShopHelper.ST_PENDING || status == ShopHelper.ST_SHIPPING
+                || status == ShopHelper.ST_DELIVERED || status == ShopHelper.ST_COMPLETED;
         }
 
         public static string FileName(InvoiceData d, string ext)

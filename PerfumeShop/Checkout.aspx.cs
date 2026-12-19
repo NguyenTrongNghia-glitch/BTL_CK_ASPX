@@ -20,7 +20,7 @@ namespace PerfumeShop
 
     /// Trang thanh toán: hiện giỏ hàng của tài khoản đang đăng nhập + form nhận hàng.
 
-    /// Hiện chỉ hỗ trợ COD (thanh toán khi nhận hàng). Bấm "Đặt hàng" sẽ tạo đơn "Chờ xác nhận",
+    /// COD và chuyển khoản QR đi chung một luồng. Bấm "Đặt hàng" sẽ tạo đơn "Chờ xác nhận",
 
     /// trừ kho, xóa giỏ rồi chuyển sang OrderSuccess.aspx. Admin xác nhận/hủy ở Admin/Orders.aspx.
 

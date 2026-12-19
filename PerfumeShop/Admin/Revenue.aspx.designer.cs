@@ -78,15 +78,6 @@ namespace PerfumeShop.Admin
         protected global::System.Web.UI.WebControls.Panel pnlResult;
 
         /// <summary>
-        /// litRevenue control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litRevenue;
-
-        /// <summary>
         /// litAllRevenue control.
         /// </summary>
         /// <remarks>
@@ -94,6 +85,15 @@ namespace PerfumeShop.Admin
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litAllRevenue;
+
+        /// <summary>
+        /// litRevenue control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litRevenue;
 
         /// <summary>
         /// litOrders control.
@@ -186,15 +186,6 @@ namespace PerfumeShop.Admin
         protected global::System.Web.UI.WebControls.Literal litFootItems;
 
         /// <summary>
-        /// litFootRevenue control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Literal litFootRevenue;
-
-        /// <summary>
         /// litFootAllRevenue control.
         /// </summary>
         /// <remarks>
@@ -202,6 +193,15 @@ namespace PerfumeShop.Admin
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Literal litFootAllRevenue;
+
+        /// <summary>
+        /// litFootRevenue control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Literal litFootRevenue;
 
         /// <summary>
         /// lblEmpty control.

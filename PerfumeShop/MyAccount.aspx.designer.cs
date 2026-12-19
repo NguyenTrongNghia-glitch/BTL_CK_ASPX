@@ -77,6 +77,24 @@ namespace PerfumeShop
         /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlNoOrders;
 
+        /// <summary>litNoOrders control.</summary>
+        protected global::System.Web.UI.WebControls.Literal litNoOrders;
+
+        /// <summary>pnlFilter control.</summary>
+        protected global::System.Web.UI.WebControls.Panel pnlFilter;
+
+        /// <summary>txtFrom control.</summary>
+        protected global::System.Web.UI.WebControls.TextBox txtFrom;
+
+        /// <summary>txtTo control.</summary>
+        protected global::System.Web.UI.WebControls.TextBox txtTo;
+
+        /// <summary>btnFilter control.</summary>
+        protected global::System.Web.UI.WebControls.Button btnFilter;
+
+        /// <summary>btnReset control.</summary>
+        protected global::System.Web.UI.WebControls.Button btnReset;
+
         /// <summary>
         /// rptOrders control.
         /// </summary>

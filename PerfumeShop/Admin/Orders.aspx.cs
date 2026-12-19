@@ -8,12 +8,13 @@ namespace PerfumeShop.Admin
 {
     public partial class Orders : System.Web.UI.Page
     {
-        // ===== Các giá trị trạng thái lưu trong cột Order.Status =====
-        // Nếu CSDL của bạn đang dùng chữ khác thì sửa tại đây.
-        private const string ST_PENDING = "Chờ xác nhận";
-        private const string ST_CONFIRMED = "Đã xác nhận";
-        private const string ST_CANCEL_REQ = "Yêu cầu hủy";   // khách bấm "Yêu cầu hủy" + chọn lý do
-        private const string ST_CANCELLED = "Đã hủy";
+        // Trạng thái đơn hàng được định nghĩa tại ShopHelper (một nơi duy nhất)
+        private const string ST_PENDING = ShopHelper.ST_PENDING;
+        private const string ST_CANCEL_REQ = ShopHelper.ST_CANCEL_REQ;   // khách bấm "Yêu cầu hủy" + chọn lý do
+        private const string ST_SHIPPING = ShopHelper.ST_SHIPPING;
+        private const string ST_DELIVERED = ShopHelper.ST_DELIVERED;     // khách đã bấm "Đã nhận hàng"
+        private const string ST_COMPLETED = ShopHelper.ST_COMPLETED;
+        private const string ST_CANCELLED = ShopHelper.ST_CANCELLED;
 
         private static readonly CultureInfo Vi = new CultureInfo("vi-VN");
         private const string DateFmt = "yyyy-MM-dd";
@@ -30,10 +31,7 @@ namespace PerfumeShop.Admin
             if (!IsPostBack)
             {
                 ddlStatus.Items.Add(new ListItem("Tất cả trạng thái", ""));
-                ddlStatus.Items.Add(new ListItem(ST_PENDING, ST_PENDING));
-                ddlStatus.Items.Add(new ListItem(ST_CANCEL_REQ, ST_CANCEL_REQ));
-                ddlStatus.Items.Add(new ListItem(ST_CONFIRMED, ST_CONFIRMED));
-                ddlStatus.Items.Add(new ListItem(ST_CANCELLED, ST_CANCELLED));
+                foreach (var s in ShopHelper.AllStatuses) ddlStatus.Items.Add(new ListItem(s, s));
 
                 BindOrders();
             }
@@ -63,6 +61,7 @@ namespace PerfumeShop.Admin
             {
                 litPending.Text = db.Orders.Count(o => o.Status == ST_PENDING).ToString("N0", Vi);
                 litCancelReq.Text = db.Orders.Count(o => o.Status == ST_CANCEL_REQ).ToString("N0", Vi);
+                litDelivered.Text = db.Orders.Count(o => o.Status == ST_DELIVERED).ToString("N0", Vi);
 
                 var q = db.Orders.AsQueryable();
 
@@ -143,6 +142,14 @@ namespace PerfumeShop.Admin
                     CancelOrder(id);
                     BindOrders();
                     break;
+                case "RejectCancel":
+                    RejectCancel(id);
+                    BindOrders();
+                    break;
+                case "ConfirmPayment":
+                    ConfirmPayment(id);
+                    BindOrders();
+                    break;
             }
         }
 
@@ -150,42 +157,36 @@ namespace PerfumeShop.Admin
         //  XÁC NHẬN / HỦY
         // =====================================================================
 
+        // Mỗi thao tác chỉ chuyển được sang đúng trạng thái kế tiếp; việc kiểm tra trạng thái nằm trong ShopHelper
+        // (câu UPDATE có điều kiện) nên bấm lặp hoặc khách vừa đổi trạng thái cũng không gây sai dữ liệu.
+
         private void ConfirmOrder(int id)
         {
-            using (var db = new PerfumeShopDBEntities())
-            {
-                var o = db.Orders.Find(id);
-                if (o == null) { Msg(false, "Không tìm thấy đơn hàng."); return; }
-
-                if (Norm(o.Status) != ST_PENDING)
-                {
-                    Msg(false, "Chỉ xác nhận được đơn đang ở trạng thái \"" + ST_PENDING + "\".");
-                    return;
-                }
-
-                o.Status = ST_CONFIRMED;
-                db.SaveChanges();
-                Msg(true, "Đã xác nhận đơn hàng #" + id + ".");
-            }
+            string err = ShopHelper.AdminConfirmOrder(id);
+            if (err != null) Msg(false, err);
+            else Msg(true, "Đã xác nhận đơn hàng #" + id + ". Đơn chuyển sang \"" + ST_SHIPPING + "\".");
         }
 
+        /// <summary>Đồng ý yêu cầu hủy của khách: đơn thành Đã hủy và số lượng được cộng trả kho.</summary>
         private void CancelOrder(int id)
         {
-            using (var db = new PerfumeShopDBEntities())
-            {
-                var o = db.Orders.Find(id);
-                if (o == null) { Msg(false, "Không tìm thấy đơn hàng."); return; }
+            string err = ShopHelper.AdminApproveCancel(id);
+            if (err != null) Msg(false, err);
+            else Msg(true, "Đã hủy đơn hàng #" + id + " và cộng trả kho.");
+        }
 
-                if (Norm(o.Status) != ST_CANCEL_REQ)
-                {
-                    Msg(false, "Chỉ hủy được đơn mà khách hàng đã gửi yêu cầu hủy.");
-                    return;
-                }
+        private void RejectCancel(int id)
+        {
+            string err = ShopHelper.AdminRejectCancel(id);
+            if (err != null) Msg(false, err);
+            else Msg(true, "Đã từ chối yêu cầu hủy đơn #" + id + ". Đơn quay về \"" + ST_PENDING + "\".");
+        }
 
-                o.Status = ST_CANCELLED;   // giữ nguyên CancelReason của khách
-                db.SaveChanges();
-                Msg(true, "Đã hủy đơn hàng #" + id + ".");
-            }
+        private void ConfirmPayment(int id)
+        {
+            string err = ShopHelper.AdminConfirmPayment(id);
+            if (err != null) Msg(false, err);
+            else Msg(true, "Đã xác nhận thanh toán đơn hàng #" + id + ". Đơn hoàn thành và được tính vào doanh thu.");
         }
 
         // =====================================================================
@@ -252,6 +253,8 @@ namespace PerfumeShop.Admin
 
                 btnConfirmDetail.Visible = (st == ST_PENDING);
                 btnCancelDetail.Visible = (st == ST_CANCEL_REQ);
+                btnRejectDetail.Visible = (st == ST_CANCEL_REQ);
+                btnPayDetail.Visible = (st == ST_DELIVERED);
             }
         }
 
@@ -278,6 +281,20 @@ namespace PerfumeShop.Admin
         {
             int id = ToInt(hfOrderId.Value);
             CancelOrder(id);
+            ShowDetail(id);
+        }
+
+        protected void btnRejectDetail_Click(object sender, EventArgs e)
+        {
+            int id = ToInt(hfOrderId.Value);
+            RejectCancel(id);
+            ShowDetail(id);
+        }
+
+        protected void btnPayDetail_Click(object sender, EventArgs e)
+        {
+            int id = ToInt(hfOrderId.Value);
+            ConfirmPayment(id);
             ShowDetail(id);
         }
 
@@ -313,12 +330,19 @@ namespace PerfumeShop.Admin
             return Norm(status) == ST_CANCEL_REQ;
         }
 
+        protected bool IsDelivered(object status)
+        {
+            return Norm(status) == ST_DELIVERED;
+        }
+
         protected string StatusClass(object status)
         {
             switch (Norm(status))
             {
                 case ST_PENDING: return "bg-warning text-dark";
-                case ST_CONFIRMED: return "bg-success";
+                case ST_SHIPPING: return "bg-primary";
+                case ST_DELIVERED: return "bg-info text-dark";
+                case ST_COMPLETED: return "bg-success";
                 case ST_CANCEL_REQ: return "bg-danger";
                 case ST_CANCELLED: return "bg-secondary";
                 default: return "bg-light text-dark";

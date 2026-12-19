@@ -67,6 +67,7 @@
           <Property Name="Status" Type="nvarchar" MaxLength="30" Nullable="false" />
           <Property Name="CancelReason" Type="nvarchar" MaxLength="255" />
           <Property Name="IsHiddenByUser" Type="bit" Nullable="false" />
+          <Property Name="PaidAt" Type="datetime2" Precision="7" />
         </EntityType>
         <EntityType Name="Products">
           <Key>
@@ -370,6 +371,7 @@
           <NavigationProperty Name="User" Relationship="Self.FK_Orders_Users" FromRole="Orders" ToRole="Users" />
           <Property Name="CancelReason" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="IsHiddenByUser" Type="Boolean" Nullable="false" />
+          <Property Name="PaidAt" Type="DateTime" Precision="7" />
         </EntityType>
         <EntityType Name="Product">
           <Key>
@@ -681,6 +683,7 @@
           <EntitySetMapping Name="Orders">
             <EntityTypeMapping TypeName="PerfumeShopDBModel.Order">
               <MappingFragment StoreEntitySet="Orders">
+                <ScalarProperty Name="PaidAt" ColumnName="PaidAt" />
                 <ScalarProperty Name="IsHiddenByUser" ColumnName="IsHiddenByUser" />
                 <ScalarProperty Name="CancelReason" ColumnName="CancelReason" />
                 <ScalarProperty Name="OrderId" ColumnName="OrderId" />

@@ -11,17 +11,27 @@ using PerfumeShop.Helpers;
 namespace PerfumeShop
 {
     /// <summary>
-    /// Trang cá nhân: sửa tên / email / số điện thoại và xem lịch sử mua hàng.
-    /// Đơn "Chờ xác nhận" có thể gửi yêu cầu hủy (chuyển sang "Yêu cầu hủy", admin sẽ hủy ở Admin/Orders.aspx).
-    /// Đơn "Đã xác nhận" thì không hủy được.
+    /// Trang cá nhân: sửa tên / email / số điện thoại và xem lịch sử mua hàng (lọc theo ngày đặt).
+    /// Đơn "Chờ xác nhận" có thể gửi yêu cầu hủy (chuyển sang "Yêu cầu hủy", admin đồng ý hoặc từ chối ở Admin/Orders.aspx).
+    /// Đơn "Đang giao" có nút "Đã nhận hàng" (chuyển sang "Đã giao thành công"). Từ "Đang giao" trở đi không còn nút hủy.
     /// </summary>
     public partial class MyAccount : System.Web.UI.Page
     {
-        // Phải trùng với chữ mà Admin/Orders.aspx.cs đang dùng
-        private const string ST_PENDING = "Chờ xác nhận";
-        private const string ST_CONFIRMED = "Đã xác nhận";
-        private const string ST_CANCEL_REQ = "Yêu cầu hủy";
-        private const string ST_CANCELLED = "Đã hủy";
+        // Trạng thái đơn hàng được định nghĩa tại ShopHelper (một nơi duy nhất)
+        private const string ST_PENDING = ShopHelper.ST_PENDING;
+        private const string ST_CANCEL_REQ = ShopHelper.ST_CANCEL_REQ;
+        private const string ST_SHIPPING = ShopHelper.ST_SHIPPING;
+        private const string ST_DELIVERED = ShopHelper.ST_DELIVERED;
+        private const string ST_COMPLETED = ShopHelper.ST_COMPLETED;
+        private const string ST_CANCELLED = ShopHelper.ST_CANCELLED;
+
+        private const string DateFmt = "yyyy-MM-dd";
+
+        private static bool TryDate(string s, out DateTime d)
+        {
+            return DateTime.TryParseExact((s ?? "").Trim(), DateFmt, System.Globalization.CultureInfo.InvariantCulture,
+                                          System.Globalization.DateTimeStyles.None, out d);
+        }
 
         private const int PageSize = 2;
 
@@ -40,7 +50,7 @@ namespace PerfumeShop
             public string TotalText { get; set; }
             public string NoteHtml { get; set; }
             public bool CanRequestCancel { get; set; }
-            public bool CanDelete { get; set; }
+            public bool CanConfirmReceived { get; set; }
             public string InvoiceHtml { get; set; }
         }
 
@@ -56,11 +66,17 @@ namespace PerfumeShop
             if (!IsPostBack)
             {
                 LoadProfile();
+
+                // Giữ lại bộ lọc ngày khi chuyển trang / tải lại
+                DateTime df, dt;
+                if (TryDate(Request.QueryString["from"], out df)) txtFrom.Text = df.ToString(DateFmt);
+                if (TryDate(Request.QueryString["to"], out dt)) txtTo.Text = dt.ToString(DateFmt);
+
                 LoadOrders();
 
                 if (Request.QueryString["saved"] == "1") ShowMsg("success", "Đã cập nhật thông tin cá nhân.");
                 if (Request.QueryString["cancel"] == "1") ShowMsg("success", "Đã gửi yêu cầu hủy. Cửa hàng sẽ xử lý sớm nhất có thể.");
-                if (Request.QueryString["deleted"] == "1") ShowMsg("success", "Đã xóa đơn hàng khỏi lịch sử của bạn.");
+                if (Request.QueryString["received"] == "1") ShowMsg("success", "Cảm ơn bạn! Đã ghi nhận bạn nhận được hàng. Cửa hàng sẽ xác nhận thanh toán.");
             }
         }
 
@@ -145,8 +161,25 @@ namespace PerfumeShop
 
             using (var db = new PerfumeShopDBEntities())
             {
-                // Đơn khách đã "xóa" (ẩn) thì không hiện trong lịch sử; Admin vẫn thấy bình thường
-                var q = db.Orders.Where(o => o.UserId == uid && !o.IsHiddenByUser);
+                // Hiện mọi đơn của khách (không có chức năng xóa); lọc theo ngày đặt nếu có chọn
+                var q = db.Orders.Where(o => o.UserId == uid);
+
+                DateTime from, to;
+                bool hasFrom = TryDate(Request.QueryString["from"], out from);
+                bool hasTo = TryDate(Request.QueryString["to"], out to);
+                if (hasFrom && hasTo && to.Date < from.Date)
+                {
+                    ShowMsg("warning", "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc. Đang hiển thị tất cả đơn hàng.");
+                    hasFrom = false;
+                    hasTo = false;
+                }
+                if (hasFrom) q = q.Where(o => o.OrderDate >= from);
+                if (hasTo)
+                {
+                    DateTime toEnd = to.Date.AddDays(1);   // đến hết ngày "Đến ngày"
+                    q = q.Where(o => o.OrderDate < toEnd);
+                }
+                bool filtered = hasFrom || hasTo;
 
                 int total = q.Count();
                 int totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
@@ -199,7 +232,7 @@ namespace PerfumeShop
                         TotalText = ShopHelper.Money(o.TotalAmount),
                         NoteHtml = BuildNote(st, o.CancelReason),
                         CanRequestCancel = st == ST_PENDING,
-                        CanDelete = st == ST_CANCELLED,
+                        CanConfirmReceived = st == ST_SHIPPING,
                         InvoiceHtml = BuildInvoiceLinks(o.OrderId, st)
                     });
                 }
@@ -207,11 +240,21 @@ namespace PerfumeShop
                 rptOrders.DataSource = rows;
                 rptOrders.DataBind();
                 pnlNoOrders.Visible = total == 0;
-                litPager.Text = BuildPager(page, totalPages);
+                litNoOrders.Text = filtered ? "Không có đơn hàng nào trong khoảng ngày đã chọn." : "Bạn chưa có đơn hàng nào.";
+                litPager.Text = BuildPager(page, totalPages, FilterQuery(hasFrom ? from : (DateTime?)null, hasTo ? to : (DateTime?)null));
             }
         }
 
-        /// <summary>Liên kết tải hóa đơn PDF / Excel (chỉ đơn Chờ xác nhận và Đã xác nhận).</summary>
+        /// <summary>Phần "from=...&amp;to=..." của địa chỉ trang (rỗng nếu không lọc).</summary>
+        private static string FilterQuery(DateTime? from, DateTime? to)
+        {
+            var parts = new List<string>();
+            if (from.HasValue) parts.Add("from=" + from.Value.ToString(DateFmt));
+            if (to.HasValue) parts.Add("to=" + to.Value.ToString(DateFmt));
+            return string.Join("&", parts);
+        }
+
+        /// <summary>Liên kết tải hóa đơn PDF / Excel (đơn Chờ xác nhận, Đang giao, Đã giao thành công, Hoàn thành).</summary>
         private string BuildInvoiceLinks(int orderId, string status)
         {
             if (!InvoiceHelper.CanInvoice(status)) return "";
@@ -228,7 +271,9 @@ namespace PerfumeShop
             switch (status)
             {
                 case ST_PENDING: return "bg-warning text-dark";
-                case ST_CONFIRMED: return "bg-success";
+                case ST_SHIPPING: return "bg-primary";
+                case ST_DELIVERED: return "bg-dark";
+                case ST_COMPLETED: return "bg-success";
                 case ST_CANCEL_REQ: return "bg-info text-dark";
                 case ST_CANCELLED: return "bg-secondary";
                 default: return "bg-light text-dark";
@@ -243,8 +288,12 @@ namespace PerfumeShop
             {
                 case ST_PENDING:
                     return "<div class='oh-note'>Đơn đang chờ cửa hàng xác nhận. Bạn có thể gửi yêu cầu hủy trước khi đơn được xác nhận.</div>";
-                case ST_CONFIRMED:
-                    return "<div class='oh-note'>Đơn đã được xác nhận nên không thể hủy.</div>";
+                case ST_SHIPPING:
+                    return "<div class='oh-note'>Đơn đang được giao nên không thể hủy. Khi nhận được sản phẩm, hãy bấm \"Đã nhận hàng\".</div>";
+                case ST_DELIVERED:
+                    return "<div class='oh-note'>Bạn đã xác nhận nhận hàng. Cửa hàng đang xác nhận thanh toán.</div>";
+                case ST_COMPLETED:
+                    return "<div class='oh-note'>Đơn hàng đã hoàn thành. Cảm ơn bạn đã mua sắm!</div>";
                 case ST_CANCEL_REQ:
                     return "<div class='oh-note oh-note-warn'>Yêu cầu hủy đã được gửi, đang chờ cửa hàng xử lý." + r + "</div>";
                 case ST_CANCELLED:
@@ -254,7 +303,7 @@ namespace PerfumeShop
             }
         }
 
-        private static string BuildPager(int page, int totalPages)
+        private static string BuildPager(int page, int totalPages, string filterQuery)
         {
             if (totalPages <= 1) return "";
 
@@ -262,15 +311,46 @@ namespace PerfumeShop
             sb.Append("<nav class='mt-3'><ul class='pagination justify-content-center flex-wrap'>");
             for (int i = 1; i <= totalPages; i++)
             {
+                var qs = new List<string>();
+                if (i > 1) qs.Add("page=" + i);
+                if (filterQuery != "") qs.Add(filterQuery);
                 sb.Append("<li class='page-item" + (i == page ? " active" : "") + "'><a class='page-link' href='MyAccount.aspx"
-                    + (i > 1 ? "?page=" + i : "") + "'>" + i + "</a></li>");
+                    + (qs.Count > 0 ? "?" + string.Join("&", qs) : "") + "'>" + i + "</a></li>");
             }
             sb.Append("</ul></nav>");
             return sb.ToString();
         }
 
         // =====================================================================
-        //  GỬI YÊU CẦU HỦY
+        //  LỌC THEO NGÀY
+        // =====================================================================
+
+        protected void btnFilter_Click(object sender, EventArgs e)
+        {
+            Response.Redirect("~/MyAccount.aspx" + QueryWith(null), false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
+        protected void btnReset_Click(object sender, EventArgs e)
+        {
+            Response.Redirect("~/MyAccount.aspx", false);
+            Context.ApplicationInstance.CompleteRequest();
+        }
+
+        /// <summary>Dựng "?flag&amp;from=...&amp;to=..." từ ô lọc ngày hiện tại (chỉ giữ ngày hợp lệ). Trả về rỗng nếu không có gì.</summary>
+        private string QueryWith(string flag)
+        {
+            DateTime f, t;
+            var parts = new List<string>();
+            if (!string.IsNullOrEmpty(flag)) parts.Add(flag);
+            if (TryDate(txtFrom.Text, out f)) parts.Add("from=" + f.ToString(DateFmt));
+            if (TryDate(txtTo.Text, out t)) parts.Add("to=" + t.ToString(DateFmt));
+            return parts.Count == 0 ? "" : "?" + string.Join("&", parts);
+        }
+
+        // =====================================================================
+        //  YÊU CẦU HỦY / XÁC NHẬN ĐÃ NHẬN HÀNG
+        //  (việc kiểm tra trạng thái và chủ đơn nằm trong ShopHelper)
         // =====================================================================
 
         protected void rptOrders_ItemCommand(object source, RepeaterCommandEventArgs e)
@@ -278,72 +358,45 @@ namespace PerfumeShop
             int orderId = ToInt(Convert.ToString(e.CommandArgument));
             if (orderId == 0) return;
 
+            int uid = ShopHelper.CurrentUserId(Session);
+            string error;
+            string flag;
+
             if (e.CommandName == "RequestCancel")
             {
                 var ddl = e.Item.FindControl("ddlReason") as DropDownList;
                 string reason = ddl == null ? "" : ddl.SelectedValue;
                 if (reason.Length > 255) reason = reason.Substring(0, 255);
-                RequestCancel(orderId, reason);
+                error = ShopHelper.CustomerRequestCancel(uid, orderId, reason);
+                flag = "cancel=1";
             }
-            else if (e.CommandName == "DeleteOrder")
+            else if (e.CommandName == "ConfirmReceived")
             {
-                DeleteOrder(orderId);
+                error = ShopHelper.CustomerConfirmReceived(uid, orderId);
+                flag = "received=1";
             }
+            else
+            {
+                return;
+            }
+
+            if (error != null)
+            {
+                ShowMsg("warning", error);
+                LoadOrders();   // hiện lại theo trạng thái mới nhất
+                return;
+            }
+
+            RedirectBack(flag);
         }
 
-        private void RequestCancel(int orderId, string reason)
-        {
-            int uid = ShopHelper.CurrentUserId(Session);
-            using (var db = new PerfumeShopDBEntities())
-            {
-                // Lọc theo UserId: khách không thể hủy đơn của người khác
-                var o = db.Orders.FirstOrDefault(x => x.OrderId == orderId && x.UserId == uid);
-                if (o == null) { ShowMsg("danger", "Không tìm thấy đơn hàng."); return; }
-
-                if ((o.Status ?? "").Trim() != ST_PENDING)
-                {
-                    ShowMsg("warning", "Đơn hàng này đã được xử lý nên không thể gửi yêu cầu hủy.");
-                    return;
-                }
-
-                o.Status = ST_CANCEL_REQ;
-                o.CancelReason = reason;
-                db.SaveChanges();
-            }
-
-            RedirectBack("cancel=1");
-        }
-
-        /// <summary>
-        /// "Xóa" đơn khỏi lịch sử của khách = ẩn đơn (IsHiddenByUser = true), dữ liệu vẫn còn cho Admin.
-        /// Chỉ ẩn được đơn của chính mình và đã ở trạng thái "Đã hủy".
-        /// </summary>
-        private void DeleteOrder(int orderId)
-        {
-            int uid = ShopHelper.CurrentUserId(Session);
-            using (var db = new PerfumeShopDBEntities())
-            {
-                var o = db.Orders.FirstOrDefault(x => x.OrderId == orderId && x.UserId == uid);
-                if (o == null) { ShowMsg("danger", "Không tìm thấy đơn hàng."); return; }
-
-                if ((o.Status ?? "").Trim() != ST_CANCELLED)
-                {
-                    ShowMsg("warning", "Chỉ xóa được đơn hàng đã hủy.");
-                    return;
-                }
-
-                o.IsHiddenByUser = true;
-                db.SaveChanges();
-            }
-
-            RedirectBack("deleted=1");
-        }
-
-        /// <summary>Quay lại trang cá nhân, giữ nguyên số trang đang xem (nếu trang đó hết đơn thì tự lùi về trang cuối).</summary>
+        /// <summary>Quay lại trang cá nhân, giữ nguyên số trang và bộ lọc ngày đang xem (nếu trang đó hết đơn thì tự lùi về trang cuối).</summary>
         private void RedirectBack(string flag)
         {
             int page = ToInt(Request.QueryString["page"]);
-            Response.Redirect("~/MyAccount.aspx?" + flag + (page > 1 ? "&page=" + page : ""), false);
+            string url = "~/MyAccount.aspx" + QueryWith(flag);
+            if (page > 1) url += (url.Contains("?") ? "&" : "?") + "page=" + page;
+            Response.Redirect(url, false);
             Context.ApplicationInstance.CompleteRequest();
         }
 

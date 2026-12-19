@@ -52,9 +52,35 @@
             <div class="col-12 col-lg-8">
                 <h2 class="co-box-title">Lịch sử mua hàng</h2>
 
+                <!-- Lọc theo ngày đặt hàng -->
+                <asp:Panel ID="pnlFilter" runat="server" DefaultButton="btnFilter" CssClass="co-box mb-3">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small mb-1" for="<%= txtFrom.ClientID %>">Từ ngày</label>
+                            <asp:TextBox ID="txtFrom" runat="server" CssClass="form-control form-control-sm" TextMode="Date"></asp:TextBox>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small mb-1" for="<%= txtTo.ClientID %>">Đến ngày</label>
+                            <asp:TextBox ID="txtTo" runat="server" CssClass="form-control form-control-sm" TextMode="Date"></asp:TextBox>
+                        </div>
+                        <div class="col-12 col-md-6 d-flex gap-2">
+                            <asp:Button ID="btnFilter" runat="server" Text="Lọc đơn hàng" CssClass="btn btn-dark btn-sm" OnClick="btnFilter_Click" />
+                            <asp:Button ID="btnReset" runat="server" Text="Đặt lại" CssClass="btn btn-outline-secondary btn-sm" OnClick="btnReset_Click" CausesValidation="false" />
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <span class="small text-muted align-self-center">Chọn nhanh:</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="d7">7 ngày qua</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="d30">30 ngày qua</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="thisMonth">Tháng này</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="lastMonth">Tháng trước</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-preset="thisYear">Năm nay</button>
+                    </div>
+                </asp:Panel>
+
                 <asp:Panel ID="pnlNoOrders" runat="server" Visible="false" CssClass="empty-box">
                     <i class="bi bi-bag"></i>
-                    <p class="mb-2">Bạn chưa có đơn hàng nào.</p>
+                    <p class="mb-2"><asp:Literal ID="litNoOrders" runat="server"></asp:Literal></p>
                     <a class="btn btn-dark btn-sm" href="<%= ResolveUrl("~/Products.aspx") %>">Mua sắm ngay</a>
                 </asp:Panel>
 
@@ -100,9 +126,9 @@
                                 </div>
                             </asp:Panel>
 
-                            <asp:Panel runat="server" Visible='<%# (bool)Eval("CanDelete") %>' CssClass="oh-cancel">
-                                <asp:LinkButton runat="server" CssClass="btn btn-sm btn-outline-secondary" CommandName="DeleteOrder" CommandArgument='<%# Eval("OrderId") %>'
-                                    OnClientClick="return confirm('Xóa đơn hàng này khỏi lịch sử của bạn?');"><i class="bi bi-trash me-1"></i>Xóa đơn</asp:LinkButton>
+                            <asp:Panel runat="server" Visible='<%# (bool)Eval("CanConfirmReceived") %>' CssClass="oh-cancel">
+                                <asp:LinkButton runat="server" CssClass="btn btn-sm btn-success" CommandName="ConfirmReceived" CommandArgument='<%# Eval("OrderId") %>'
+                                    OnClientClick="return confirm('Bạn đã nhận được hàng và xác nhận đơn này?');"><i class="bi bi-box-seam me-1"></i>Đã nhận hàng</asp:LinkButton>
                             </asp:Panel>
                         </div>
                     </ItemTemplate>
@@ -112,5 +138,43 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            // ----- Nút chọn nhanh khoảng thời gian (giống trang Quản lý đơn hàng của admin) -----
+            var fromEl = document.getElementById('<%= txtFrom.ClientID %>');
+            var toEl = document.getElementById('<%= txtTo.ClientID %>');
+            var filterBtn = document.getElementById('<%= btnFilter.ClientID %>');
+            if (!fromEl || !toEl || !filterBtn) return;
+
+            function two(n) { return (n < 10 ? '0' : '') + n; }
+            function fmt(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+            function apply(from, to) {
+                fromEl.value = fmt(from);
+                toEl.value = fmt(to);
+                filterBtn.click();
+            }
+
+            var now = new Date();
+            var y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+            var today = new Date(y, m, d);
+
+            var presets = {
+                d7: function () { apply(new Date(y, m, d - 6), today); },
+                d30: function () { apply(new Date(y, m, d - 29), today); },
+                thisMonth: function () { apply(new Date(y, m, 1), today); },
+                lastMonth: function () { apply(new Date(y, m - 1, 1), new Date(y, m, 0)); },
+                thisYear: function () { apply(new Date(y, 0, 1), today); }
+            };
+
+            var buttons = document.querySelectorAll('[data-preset]');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].addEventListener('click', function () {
+                    var fn = presets[this.getAttribute('data-preset')];
+                    if (fn) fn();
+                });
+            }
+        })();
+    </script>
 
 </asp:Content>

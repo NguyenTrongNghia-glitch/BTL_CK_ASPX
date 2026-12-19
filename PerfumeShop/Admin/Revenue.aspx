@@ -81,7 +81,7 @@
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body d-flex align-items-center justify-content-between">
                         <div>
-                            <div class="text-muted small">Số đơn đã xác nhận</div>
+                            <div class="text-muted small">Số đơn đã thanh toán</div>
                             <div class="fs-4 fw-bold"><asp:Literal ID="litOrders" runat="server"></asp:Literal></div>
                         </div>
                         <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width:52px;height:52px;">
@@ -121,7 +121,7 @@
         <!-- ===== XUẤT FILE ===== -->
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <div class="text-muted small">
-                <strong>Tổng doanh thu</strong> = đơn chờ xác nhận + đã xác nhận; <strong>doanh thu đã thanh toán</strong> chỉ tính đơn đã xác nhận. Tính theo ngày đặt hàng.
+                <strong>Doanh thu đã thanh toán</strong> chỉ tính đơn Hoàn thành (admin đã xác nhận thanh toán), theo ngày xác nhận thanh toán. <strong>Tổng doanh thu</strong> = đã thanh toán + đơn chưa hoàn thành (chờ xác nhận, đang giao, đã giao thành công), theo ngày đặt hàng.
                 <asp:Literal ID="litOther" runat="server"></asp:Literal>
             </div>
             <div class="d-flex gap-2">

@@ -18,8 +18,8 @@ namespace PerfumeShop.Helpers
         public string Label { get; set; }
         public int Orders { get; set; }
         public int Items { get; set; }
-        public decimal Revenue { get; set; }      // doanh thu ĐÃ THANH TOÁN (chỉ đơn "Đã xác nhận")
-        public decimal AllRevenue { get; set; }   // TỔNG doanh thu (đơn "Chờ xác nhận" + "Đã xác nhận")
+        public decimal Revenue { get; set; }      // doanh thu ĐÃ THANH TOÁN (chỉ đơn "Hoàn thành", theo ngày xác nhận thanh toán)
+        public decimal AllRevenue { get; set; }   // TỔNG doanh thu = đã thanh toán + đơn chưa hoàn thành (theo ngày đặt)
     }
 
     public sealed class RevenueReport
@@ -33,7 +33,7 @@ namespace PerfumeShop.Helpers
         public int TotalOrders { get; set; }
         public int TotalItems { get; set; }
         public decimal AvgOrder { get; set; }
-        public int PendingOrders { get; set; }               // chưa thanh toán: có trong Tổng doanh thu, chưa có trong Đã thanh toán
+        public int PendingOrders { get; set; }               // chưa hoàn thành (chờ xác nhận / đang giao / đã giao): có trong Tổng, chưa có trong Đã thanh toán
         public decimal PendingAmount { get; set; }
         public int CancelRequestOrders { get; set; }         // yêu cầu hủy: không tính
         public int CancelledOrders { get; set; }             // đã hủy: không tính
@@ -55,18 +55,20 @@ namespace PerfumeShop.Helpers
     /// <summary>
     /// Báo cáo doanh thu theo ngày / tháng trong một khoảng thời gian + xuất PDF / Excel.
     /// QUY ƯỚC (Dashboard và trang Doanh thu đều dùng chung class này):
-    ///   - Tổng doanh thu        = đơn "Chờ xác nhận" + "Đã xác nhận"  (gồm chưa thanh toán và đã thanh toán)
-    ///   - Doanh thu đã thanh toán = chỉ đơn "Đã xác nhận"
+    ///   - Doanh thu đã thanh toán = chỉ đơn "Hoàn thành", tính theo ngày admin xác nhận thanh toán (Orders.PaidAt)
+    ///   - Tổng doanh thu        = đã thanh toán + đơn chưa hoàn thành ("Chờ xác nhận", "Đang giao", "Đã giao thành công"),
+    ///                             phần chưa hoàn thành tính theo ngày đặt hàng (OrderDate)
     ///   - Đơn "Yêu cầu hủy" và "Đã hủy" không tính vào cả hai.
-    /// Tính theo ngày đặt hàng (OrderDate).
     /// </summary>
     public static class RevenueHelper
     {
-        // Phải trùng với chữ trong Admin/Orders.aspx.cs
-        public const string ST_CONFIRMED = "Đã xác nhận";
-        public const string ST_PENDING = "Chờ xác nhận";
-        public const string ST_CANCEL_REQ = "Yêu cầu hủy";
-        public const string ST_CANCELLED = "Đã hủy";
+        // Lấy từ ShopHelper (nơi định nghĩa chữ trạng thái duy nhất)
+        public const string ST_COMPLETED = ShopHelper.ST_COMPLETED;
+        public const string ST_PENDING = ShopHelper.ST_PENDING;
+        public const string ST_SHIPPING = ShopHelper.ST_SHIPPING;
+        public const string ST_DELIVERED = ShopHelper.ST_DELIVERED;
+        public const string ST_CANCEL_REQ = ShopHelper.ST_CANCEL_REQ;
+        public const string ST_CANCELLED = ShopHelper.ST_CANCELLED;
 
         public const int MaxDaysByDay = 366;
         public const int MaxYears = 5;
@@ -74,13 +76,13 @@ namespace PerfumeShop.Helpers
         /// <summary>Đơn đã thanh toán (tính vào "Doanh thu đã thanh toán").</summary>
         public static bool IsPaid(string status)
         {
-            return status == ST_CONFIRMED;
+            return status == ST_COMPLETED;
         }
 
         /// <summary>Đơn được tính vào "Tổng doanh thu" (chưa thanh toán + đã thanh toán).</summary>
         public static bool IsCounted(string status)
         {
-            return status == ST_CONFIRMED || status == ST_PENDING;
+            return status == ST_COMPLETED || status == ST_PENDING || status == ST_SHIPPING || status == ST_DELIVERED;
         }
 
         /// <summary>Tổng doanh thu và doanh thu đã thanh toán của toàn bộ đơn (cho thẻ Dashboard).</summary>
@@ -90,10 +92,10 @@ namespace PerfumeShop.Helpers
             {
                 var t = new RevenueTotals();
                 t.PaidRevenue = db.Orders
-                    .Where(o => o.Status == ST_CONFIRMED)
+                    .Where(o => o.Status == ST_COMPLETED)
                     .Sum(o => (decimal?)o.TotalAmount) ?? 0;
                 t.AllRevenue = db.Orders
-                    .Where(o => o.Status == ST_CONFIRMED || o.Status == ST_PENDING)
+                    .Where(o => o.Status == ST_COMPLETED || o.Status == ST_PENDING || o.Status == ST_SHIPPING || o.Status == ST_DELIVERED)
                     .Sum(o => (decimal?)o.TotalAmount) ?? 0;
                 return t;
             }
@@ -134,47 +136,57 @@ namespace PerfumeShop.Helpers
 
             using (var db = new PerfumeShopDBEntities())
             {
+                // Lấy đơn đặt trong khoảng (cho phần chưa hoàn thành, đơn hủy) hoặc thanh toán trong khoảng (cho phần đã thanh toán)
                 var orders = db.Orders
-                    .Where(o => o.OrderDate >= from && o.OrderDate < end)
-                    .Select(o => new { o.OrderId, o.OrderDate, o.TotalAmount, o.Status })
+                    .Where(o => (o.OrderDate >= from && o.OrderDate < end)
+                             || (o.PaidAt != null && o.PaidAt >= from && o.PaidAt < end))
+                    .Select(o => new { o.OrderId, o.OrderDate, o.PaidAt, o.TotalAmount, o.Status })
                     .ToList();
 
-                var orderKey = new Dictionary<int, DateTime>();
+                var orderKey = new Dictionary<int, DateTime>();   // đơn đã thanh toán -> kỳ ghi nhận doanh thu
                 foreach (var o in orders)
                 {
                     string st = (o.Status ?? "").Trim();
+                    bool orderedInRange = o.OrderDate >= from && o.OrderDate < end;
 
-                    if (IsCounted(st))
+                    if (IsPaid(st))
                     {
-                        DateTime k = key(o.OrderDate);
-                        var row = map[k];
-                        row.AllRevenue += o.TotalAmount;
-
-                        if (IsPaid(st))
+                        // Ghi nhận theo ngày xác nhận thanh toán (đơn cũ chưa có PaidAt thì lấy ngày đặt)
+                        DateTime paidDate = o.PaidAt ?? o.OrderDate;
+                        if (paidDate >= from && paidDate < end)
                         {
+                            DateTime k = key(paidDate);
+                            var row = map[k];
                             row.Orders++;
                             row.Revenue += o.TotalAmount;
+                            row.AllRevenue += o.TotalAmount;
                             orderKey[o.OrderId] = k;
                         }
-                        else
+                    }
+                    else if (IsCounted(st))
+                    {
+                        // Chưa hoàn thành: tính vào Tổng doanh thu theo ngày đặt
+                        if (orderedInRange)
                         {
+                            map[key(o.OrderDate)].AllRevenue += o.TotalAmount;
                             rep.PendingOrders++;
                             rep.PendingAmount += o.TotalAmount;
                         }
                     }
-                    else if (st == ST_CANCEL_REQ)
+                    else if (orderedInRange && st == ST_CANCEL_REQ)
                     {
                         rep.CancelRequestOrders++;
                     }
-                    else if (st == ST_CANCELLED)
+                    else if (orderedInRange && st == ST_CANCELLED)
                     {
                         rep.CancelledOrders++;
                     }
                 }
 
-                // Số sản phẩm bán ra của các đơn đã xác nhận trong khoảng
+                // Số sản phẩm bán ra của các đơn đã thanh toán trong khoảng
+                var paidIds = orderKey.Keys.ToList();
                 var items = db.OrderDetails
-                    .Where(d => d.Order.OrderDate >= from && d.Order.OrderDate < end && d.Order.Status == ST_CONFIRMED)
+                    .Where(d => paidIds.Contains(d.OrderId))
                     .Select(d => new { d.OrderId, d.Quantity })
                     .ToList();
 
@@ -281,7 +293,7 @@ namespace PerfumeShop.Helpers
             box(M + CW / 2 + 6, y + 48, "Giá trị trung bình mỗi đơn đã thanh toán", ShopHelper.Money(r.AvgOrder));
             y += 100;
 
-            g.DrawString("Tổng = đơn chờ xác nhận + đã xác nhận. Đã thanh toán = chỉ đơn đã xác nhận. Tính theo ngày đặt hàng.", fSmall, gray, new XPoint(M, y), XStringFormats.TopLeft);
+            g.DrawString("Đã thanh toán = đơn Hoàn thành, theo ngày xác nhận thanh toán. Tổng = đã thanh toán + đơn chưa hoàn thành (theo ngày đặt).", fSmall, gray, new XPoint(M, y), XStringFormats.TopLeft);
             y += 22;
 
             // ----- Bảng chi tiết -----
@@ -372,7 +384,7 @@ namespace PerfumeShop.Helpers
                 row++;
 
                 ws.Cells[row, 1, row, 5].Merge = true;
-                ws.Cells[row, 1].Value = "Ngày xuất: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "  |  Tổng = chờ xác nhận + đã xác nhận; Đã thanh toán = chỉ đã xác nhận";
+                ws.Cells[row, 1].Value = "Ngày xuất: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "  |  Đã thanh toán = đơn Hoàn thành (theo ngày xác nhận thanh toán); Tổng = đã thanh toán + đơn chưa hoàn thành (theo ngày đặt)";
                 ws.Cells[row, 1].Style.Font.Italic = true;
                 ws.Cells[row, 1].Style.Font.Color.SetColor(Color.Gray);
                 ws.Cells[row, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;

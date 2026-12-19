@@ -11,7 +11,7 @@ namespace PerfumeShop
 {
     using System;
     using System.Collections.Generic;
-    
+
     public partial class Order
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
@@ -19,7 +19,7 @@ namespace PerfumeShop
         {
             this.OrderDetails = new HashSet<OrderDetail>();
         }
-    
+
         public int OrderId { get; set; }
         public int UserId { get; set; }
         public System.DateTime OrderDate { get; set; }
@@ -32,7 +32,8 @@ namespace PerfumeShop
         public string Status { get; set; }
         public string CancelReason { get; set; }
         public bool IsHiddenByUser { get; set; }
-    
+        public Nullable<System.DateTime> PaidAt { get; set; }
+
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
         public virtual User User { get; set; }

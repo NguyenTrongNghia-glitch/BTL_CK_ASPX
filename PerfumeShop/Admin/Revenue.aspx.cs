@@ -10,7 +10,7 @@ namespace PerfumeShop.Admin
     /// <summary>
     /// Admin/Revenue.aspx: báo cáo doanh thu theo ngày hoặc theo tháng trong một khoảng thời gian,
     /// có biểu đồ, bảng chi tiết và nút xuất PDF / Excel (Admin/RevenueExport.ashx).
-    /// Hiển thị 2 loại: Tổng doanh thu (chờ xác nhận + đã xác nhận) và Doanh thu đã thanh toán (chỉ đã xác nhận).
+    /// Hiển thị 2 loại: Tổng doanh thu (đã thanh toán + đơn chưa hoàn thành) và Doanh thu đã thanh toán (chỉ đơn Hoàn thành, theo ngày xác nhận thanh toán).
     /// Số liệu lấy từ RevenueHelper, giống hệt Dashboard.
     /// </summary>
     public partial class Revenue : System.Web.UI.Page
@@ -92,7 +92,7 @@ namespace PerfumeShop.Admin
             // Giải thích chênh lệch giữa 2 loại doanh thu và các đơn không tính (chỉ để Admin biết)
             string other = "";
             if (rep.PendingOrders > 0)
-                other += " Chưa thanh toán: <strong>" + rep.PendingOrders.ToString("N0", Vi) + "</strong> đơn chờ xác nhận (" + Vnd(rep.PendingAmount) + ").";
+                other += " Chưa thanh toán: <strong>" + rep.PendingOrders.ToString("N0", Vi) + "</strong> đơn chưa hoàn thành (" + Vnd(rep.PendingAmount) + ").";
             string skipped = "";
             if (rep.CancelRequestOrders > 0)
                 skipped += rep.CancelRequestOrders.ToString("N0", Vi) + " đơn yêu cầu hủy";

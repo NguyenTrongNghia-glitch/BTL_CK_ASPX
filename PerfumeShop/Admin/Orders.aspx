@@ -40,6 +40,14 @@
                     </div>
                 </div>
             </div>
+            <div class="col-6 col-lg-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body py-3">
+                        <div class="text-muted small">Chờ xác nhận thanh toán</div>
+                        <div class="fs-4 fw-bold text-info"><asp:Literal ID="litDelivered" runat="server"></asp:Literal></div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Bộ lọc -->
@@ -135,7 +143,13 @@
                                     OnClientClick="return confirm('Xác nhận đơn hàng này?');"><i class="bi bi-check-lg"></i> Xác nhận</asp:LinkButton>
                                 <asp:LinkButton runat="server" CommandName="CancelOrder" CommandArgument='<%# Eval("OrderId") %>'
                                     CssClass="btn btn-sm btn-danger" ToolTip="Đồng ý yêu cầu hủy" Visible='<%# IsCancelReq(Eval("Status")) %>'
-                                    OnClientClick="return confirm('Đồng ý yêu cầu của khách và hủy đơn hàng này?');"><i class="bi bi-x-lg"></i> Hủy đơn</asp:LinkButton>
+                                    OnClientClick="return confirm('Đồng ý yêu cầu của khách và hủy đơn hàng này? Số lượng sản phẩm sẽ được cộng trả kho.');"><i class="bi bi-x-lg"></i> Hủy đơn</asp:LinkButton>
+                                <asp:LinkButton runat="server" CommandName="RejectCancel" CommandArgument='<%# Eval("OrderId") %>'
+                                    CssClass="btn btn-sm btn-outline-secondary" ToolTip="Từ chối yêu cầu hủy" Visible='<%# IsCancelReq(Eval("Status")) %>'
+                                    OnClientClick="return confirm('Từ chối yêu cầu hủy? Đơn sẽ quay về Chờ xác nhận.');"><i class="bi bi-arrow-counterclockwise"></i> Từ chối hủy</asp:LinkButton>
+                                <asp:LinkButton runat="server" CommandName="ConfirmPayment" CommandArgument='<%# Eval("OrderId") %>'
+                                    CssClass="btn btn-sm btn-success" ToolTip="Xác nhận thành công (đã thanh toán)" Visible='<%# IsDelivered(Eval("Status")) %>'
+                                    OnClientClick="return confirm('Xác nhận đơn đã được thanh toán? Đơn sẽ hoàn thành và được tính vào doanh thu.');"><i class="bi bi-cash-coin"></i> Xác nhận thành công</asp:LinkButton>
                             </ItemTemplate>
                         </asp:TemplateField>
                     </Columns>
@@ -235,8 +249,16 @@
                                 <i class="bi bi-check-lg me-1"></i> Xác nhận đơn hàng
                             </asp:LinkButton>
                             <asp:LinkButton ID="btnCancelDetail" runat="server" CssClass="btn btn-danger" Visible="false"
-                                OnClick="btnCancelDetail_Click" OnClientClick="return confirm('Đồng ý yêu cầu của khách và hủy đơn hàng này?');">
+                                OnClick="btnCancelDetail_Click" OnClientClick="return confirm('Đồng ý yêu cầu của khách và hủy đơn hàng này? Số lượng sản phẩm sẽ được cộng trả kho.');">
                                 <i class="bi bi-x-lg me-1"></i> Đồng ý hủy đơn
+                            </asp:LinkButton>
+                            <asp:LinkButton ID="btnRejectDetail" runat="server" CssClass="btn btn-outline-secondary" Visible="false"
+                                OnClick="btnRejectDetail_Click" OnClientClick="return confirm('Từ chối yêu cầu hủy? Đơn sẽ quay về Chờ xác nhận.');">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i> Từ chối hủy đơn
+                            </asp:LinkButton>
+                            <asp:LinkButton ID="btnPayDetail" runat="server" CssClass="btn btn-success" Visible="false"
+                                OnClick="btnPayDetail_Click" OnClientClick="return confirm('Xác nhận đơn đã được thanh toán? Đơn sẽ hoàn thành và được tính vào doanh thu.');">
+                                <i class="bi bi-cash-coin me-1"></i> Xác nhận thành công
                             </asp:LinkButton>
                         </div>
                     </div>

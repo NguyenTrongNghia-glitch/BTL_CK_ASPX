@@ -81,7 +81,7 @@
     </div>
 
     <div class="text-muted small mb-4">
-        <strong>Tổng doanh thu</strong> = đơn chờ xác nhận + đã xác nhận; <strong>doanh thu đã thanh toán</strong> chỉ tính đơn đã xác nhận.
+        <strong>Doanh thu đã thanh toán</strong> chỉ tính đơn Hoàn thành (admin đã xác nhận thanh toán), theo ngày xác nhận thanh toán. <strong>Tổng doanh thu</strong> = đã thanh toán + đơn chưa hoàn thành (chờ xác nhận, đang giao, đã giao thành công), theo ngày đặt hàng.
         Đơn yêu cầu hủy và đã hủy không được tính. Số liệu khớp với mục <a href="Revenue.aspx">Doanh thu</a>.
     </div>
 

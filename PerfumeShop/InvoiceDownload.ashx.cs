@@ -7,7 +7,7 @@ namespace PerfumeShop
 {
     /// <summary>
     /// Tải hóa đơn: InvoiceDownload.ashx?id=&lt;mã đơn&gt;&amp;format=pdf|xlsx
-    /// Chỉ chủ đơn hàng (đang đăng nhập) mới tải được, và chỉ với đơn "Chờ xác nhận" hoặc "Đã xác nhận".
+    /// Chỉ chủ đơn hàng (đang đăng nhập) mới tải được, và chỉ với đơn chưa bị hủy (Chờ xác nhận, Đang giao, Đã giao thành công, Hoàn thành).
     /// </summary>
     public class InvoiceDownload : IHttpHandler, IReadOnlySessionState
     {

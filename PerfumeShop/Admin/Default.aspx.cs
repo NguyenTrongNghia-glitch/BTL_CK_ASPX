@@ -11,8 +11,8 @@ namespace PerfumeShop.Admin
     {
         // Dữ liệu cho Chart.js (JSON)
         protected string ChartLabels = "[]";
-        protected string ChartAllValues = "[]";    // tổng doanh thu (chờ xác nhận + đã xác nhận)
-        protected string ChartPaidValues = "[]";   // doanh thu đã thanh toán (chỉ đã xác nhận)
+        protected string ChartAllValues = "[]";    // tổng doanh thu (đã thanh toán + đơn chưa hoàn thành)
+        protected string ChartPaidValues = "[]";   // doanh thu đã thanh toán (chỉ đơn Hoàn thành)
 
         private static readonly CultureInfo Vi = new CultureInfo("vi-VN");
 
@@ -50,9 +50,9 @@ namespace PerfumeShop.Admin
                 ChartPaidValues = js.Serialize(rep.Rows.Select(r => r.Revenue).ToList());
 
                 // ===== 3. Top 5 sản phẩm bán chạy =====
-                // Chỉ tính đơn "Đã xác nhận"
+                // Chỉ tính đơn "Hoàn thành"
                 var best = db.OrderDetails
-                    .Where(d => d.Order.Status == RevenueHelper.ST_CONFIRMED)
+                    .Where(d => d.Order.Status == RevenueHelper.ST_COMPLETED)
                     .GroupBy(d => d.ProductVariant.ProductId)
                     .Select(g => new
                     {
