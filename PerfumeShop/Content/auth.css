@@ -127,6 +127,32 @@ body.auth-body {
         transform: translateY(1px);
     }
 
+.btn-skip,
+.auth-form a.btn-skip {
+    display: block;
+    background: var(--gold);
+    color: var(--ink);
+    border: 0;
+    padding: .7rem 1rem;
+    border-radius: .6rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-align: center;
+    text-decoration: none;
+    transition: background .15s ease, transform .05s ease;
+}
+
+    .btn-skip:hover,
+    .auth-form a.btn-skip:hover {
+        background: var(--gold-dark);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .btn-skip:active {
+        transform: translateY(1px);
+    }
+
 .auth-form a {
     color: var(--gold-dark);
     text-decoration: none;

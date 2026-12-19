@@ -33,6 +33,44 @@ namespace PerfumeShop
             {
                 ShowMsg("info", "Bạn đã đăng xuất.");
             }
+            else if (!string.IsNullOrEmpty(Request.QueryString["returnUrl"]))
+            {
+                // Khách bị chuyển từ trang mua hàng / giỏ hàng (hoặc khu vực quản trị) sang đây
+                string back = Request.QueryString["returnUrl"].ToLowerInvariant();
+                if (back.Contains("/admin"))
+                    ShowMsg("info", "Vui lòng đăng nhập bằng tài khoản quản trị viên để vào trang quản trị.");
+                else
+                    ShowMsg("info", "Vui lòng đăng nhập hoặc đăng ký tài khoản để tiếp tục mua hàng.");
+            }
+        }
+
+        /// <summary>Liên kết sang trang đăng ký, giữ lại returnUrl (nếu hợp lệ) để sau khi đăng ký/đăng nhập quay lại đúng trang đang xem.</summary>
+        protected string RegisterUrl
+        {
+            get
+            {
+                string r = Request.QueryString["returnUrl"];
+                return "Register.aspx" + (AuthHelper.IsSafeReturnUrl(r, AuthHelper.RoleUser)
+                    ? "?returnUrl=" + HttpUtility.UrlEncode(r) : "");
+            }
+        }
+
+        /// <summary>
+        /// Nút "Bỏ qua": nếu khách bị chuyển sang đây từ một trang sản phẩm thì quay lại đúng sản phẩm đó,
+        /// còn lại (giỏ hàng, khu quản trị...) thì về trang chủ để khỏi bị chuyển ngược lại trang đăng nhập.
+        /// </summary>
+        protected string SkipUrl
+        {
+            get
+            {
+                string r = Request.QueryString["returnUrl"];
+                if (AuthHelper.IsSafeReturnUrl(r, AuthHelper.RoleUser)
+                    && r.IndexOf("/ProductDetail.aspx", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return HttpUtility.HtmlAttributeEncode(ResolveUrl(r));
+                }
+                return ResolveUrl("~/Default.aspx");
+            }
         }
 
         protected void btnLogin_Click(object sender, EventArgs e)

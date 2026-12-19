@@ -49,8 +49,12 @@
 
                 <asp:Button ID="btnLogin" runat="server" Text="Đăng nhập" CssClass="btn btn-gold w-100" OnClick="btnLogin_Click" />
 
+                <a class="btn btn-skip w-100 mt-2" href="<%= SkipUrl %>">
+                    <i class="bi bi-arrow-right-circle me-1"></i>Bỏ qua, tiếp tục xem sản phẩm
+                </a>
+
                 <p class="text-center mt-4 mb-0">
-                    Chưa có tài khoản? <a href="Register.aspx">Đăng ký ngay</a>
+                    Chưa có tài khoản? <a href="<%= RegisterUrl %>">Đăng ký ngay</a>
                 </p>
             </div>
 

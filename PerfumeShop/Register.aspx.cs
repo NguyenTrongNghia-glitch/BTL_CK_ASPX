@@ -22,6 +22,20 @@ namespace PerfumeShop
             }
         }
 
+        /// <summary>Địa chỉ trang đăng nhập, giữ lại returnUrl (nếu hợp lệ).</summary>
+        protected string LoginUrl
+        {
+            get { return "Login.aspx" + (ReturnSuffix() == "" ? "" : "?" + ReturnSuffix().Substring(1)); }
+        }
+
+        /// <summary>"&amp;returnUrl=..." nếu có returnUrl hợp lệ, ngược lại rỗng.</summary>
+        private string ReturnSuffix()
+        {
+            string r = Request.QueryString["returnUrl"];
+            return AuthHelper.IsSafeReturnUrl(r, AuthHelper.RoleUser)
+                ? "&returnUrl=" + HttpUtility.UrlEncode(r) : "";
+        }
+
         protected void btnRegister_Click(object sender, EventArgs e)
         {
             string fullName = Regex.Replace(txtFullName.Text.Trim(), @"\s+", " ");
@@ -98,7 +112,7 @@ namespace PerfumeShop
                 }
             }
 
-            Response.Redirect("~/Login.aspx?registered=1", false);
+            Response.Redirect("~/Login.aspx?registered=1" + ReturnSuffix(), false);
             Context.ApplicationInstance.CompleteRequest();
         }
 

@@ -84,7 +84,7 @@
                 <asp:Button ID="btnRegister" runat="server" Text="Đăng ký" CssClass="btn btn-gold w-100 mt-4" OnClick="btnRegister_Click" />
 
                 <p class="text-center mt-4 mb-0">
-                    Đã có tài khoản? <a href="Login.aspx">Đăng nhập</a>
+                    Đã có tài khoản? <a href="<%= LoginUrl %>">Đăng nhập</a>
                 </p>
             </div>
 
