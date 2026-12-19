@@ -100,6 +100,7 @@
 
 
 
+                    <asp:Panel ID="pnlBuy" runat="server">
                     <div class="pd-buy">
 
                         <div class="qty-box">
@@ -119,6 +120,13 @@
 
 
                     <asp:Button ID="btnBuy" runat="server" Text="MUA NGAY" CssClass="btn pd-btn-buy" OnClick="btnBuy_Click" />
+                    </asp:Panel>
+
+                    <asp:Panel ID="pnlAdminNote" runat="server" Visible="false">
+                        <div class="alert alert-secondary mt-3" role="alert">
+                            <i class="bi bi-shield-lock me-1"></i>Bạn đang xem bằng tư cách quản trị viên
+                        </div>
+                    </asp:Panel>
 
 
 
@@ -158,11 +166,11 @@
 
             var stockEl = document.getElementById('pdStock');
 
-            var qty = document.querySelector('.qty-input');
+            var qty = document.querySelector('.qty-input') || { value: '1', addEventListener: function () { } };
 
             var buttons = document.querySelectorAll('.pd-btn-add, .pd-btn-buy');
 
-            if (!qty) return;
+            if (!priceEl) return;
 
 
 

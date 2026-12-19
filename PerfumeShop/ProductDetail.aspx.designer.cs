@@ -56,6 +56,16 @@ namespace PerfumeShop
 
         protected global::System.Web.UI.WebControls.TextBox txtQty;
 
+        /// <summary>
+        /// pnlBuy control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlBuy;
+
+        /// <summary>
+        /// pnlAdminNote control.
+        /// </summary>
+        protected global::System.Web.UI.WebControls.Panel pnlAdminNote;
+
         protected global::System.Web.UI.WebControls.Button btnAdd;
 
         protected global::System.Web.UI.WebControls.Button btnBuy;

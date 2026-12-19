@@ -63,6 +63,9 @@ namespace PerfumeShop
                 return;
             }
 
+            // Admin không mua hàng -> ẩn lịch sử mua hàng
+            pnlHistory.Visible = !AuthHelper.IsAdmin(Session);
+
             if (!IsPostBack)
             {
                 LoadProfile();
@@ -156,6 +159,8 @@ namespace PerfumeShop
 
         private void LoadOrders()
         {
+            if (AuthHelper.IsAdmin(Session)) return;
+
             int uid = ShopHelper.CurrentUserId(Session);
             int page = Math.Max(1, ToInt(Request.QueryString["page"]));
 
@@ -355,6 +360,7 @@ namespace PerfumeShop
 
         protected void rptOrders_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
+            if (AuthHelper.IsAdmin(Session)) return;
             int orderId = ToInt(Convert.ToString(e.CommandArgument));
             if (orderId == 0) return;
 

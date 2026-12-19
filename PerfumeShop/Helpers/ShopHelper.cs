@@ -69,6 +69,19 @@ namespace PerfumeShop.Helpers
         //  GIỎ HÀNG
         // =====================================================================
 
+        public const string AdminBuyMsg = "Tài khoản quản trị viên chỉ được xem sản phẩm, không thể mua hàng.";
+
+        /// <summary>Kiểm tra trong CSDL: tài khoản này có phải admin không (admin không được mua hàng).</summary>
+        public static bool IsAdminUser(int userId)
+        {
+            if (userId <= 0) return false;
+            using (var db = new PerfumeShopDBEntities())
+            {
+                string role = db.Users.Where(u => u.UserId == userId).Select(u => u.Role).FirstOrDefault();
+                return AuthHelper.NormalizeRole(role) == AuthHelper.RoleAdmin;
+            }
+        }
+
         public static int CurrentUserId(HttpSessionState session)
         {
             return AuthHelper.IsLoggedIn(session) ? Convert.ToInt32(session["UserId"]) : 0;
@@ -151,6 +164,7 @@ namespace PerfumeShop.Helpers
                                         string paymentMethod, int buyVariantId, int buyQty, out int orderId)
         {
             orderId = 0;
+            if (IsAdminUser(userId)) return AdminBuyMsg;
 
             using (var db = new PerfumeShopDBEntities())
             using (var tx = db.Database.BeginTransaction())
@@ -336,6 +350,8 @@ namespace PerfumeShop.Helpers
         /// </summary>
         public static string AddToCart(int userId, int productId, int variantId, int quantity)
         {
+            if (IsAdminUser(userId)) return AdminBuyMsg;
+
             if (quantity < 1) quantity = 1;
 
             using (var db = new PerfumeShopDBEntities())

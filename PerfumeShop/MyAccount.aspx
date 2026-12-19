@@ -49,7 +49,7 @@
             </div>
 
             <!-- ===== LỊCH SỬ MUA HÀNG ===== -->
-            <div class="col-12 col-lg-8">
+            <asp:Panel ID="pnlHistory" runat="server" CssClass="col-12 col-lg-8">
                 <h2 class="co-box-title">Lịch sử mua hàng</h2>
 
                 <!-- Lọc theo ngày đặt hàng -->
@@ -135,7 +135,7 @@
                 </asp:Repeater>
 
                 <asp:Literal ID="litPager" runat="server"></asp:Literal>
-            </div>
+            </asp:Panel>
         </div>
     </div>
 

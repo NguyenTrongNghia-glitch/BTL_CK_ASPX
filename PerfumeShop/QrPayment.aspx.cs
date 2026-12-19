@@ -62,6 +62,14 @@ namespace PerfumeShop
 
 
 
+            // Admin không mua hàng -> đưa về trang quản trị
+            if (AuthHelper.IsAdmin(Session))
+            {
+                Response.Redirect(AuthHelper.AdminHome, false);
+                Context.ApplicationInstance.CompleteRequest();
+                return;
+            }
+
             if (!AuthHelper.IsLoggedIn(Session))
 
             {

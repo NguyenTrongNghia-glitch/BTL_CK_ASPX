@@ -52,6 +52,11 @@ namespace PerfumeShop
 
             LoadProduct();
 
+            // Admin chỉ xem: ẩn ô số lượng + nút mua, hiện dòng thông báo
+            bool isAdmin = AuthHelper.IsAdmin(Session);
+            pnlBuy.Visible = !isAdmin;
+            pnlAdminNote.Visible = isAdmin && pnlDetail.Visible;
+
 
 
             if (!IsPostBack && Request.QueryString["added"] == "1" && pnlDetail.Visible)
@@ -413,6 +418,13 @@ namespace PerfumeShop
         private void Buy(bool buyNow)
 
         {
+
+            // Chặn ở phía server: admin không được mua / thêm giỏ hàng
+            if (AuthHelper.IsAdmin(Session))
+            {
+                ShowMsg("danger", "Tài khoản quản trị viên chỉ được xem sản phẩm, không thể mua hàng.");
+                return;
+            }
 
             // Giỏ hàng lưu theo tài khoản -> chưa đăng nhập thì chuyển sang đăng nhập, xong quay lại đúng sản phẩm này
 
